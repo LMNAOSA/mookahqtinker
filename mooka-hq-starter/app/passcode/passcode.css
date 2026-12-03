@@ -1,0 +1,120 @@
+/* Passcode gate. Obsidian ground, ledger-paper type, hairlines only.
+   The red action colour is reserved for Acquire This Stone, so it is not used here. */
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background: #0B0B0A;
+  color: #EAE3D5;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+.gate__panel {
+  width: min(100%, 420px);
+  padding: 40px 0 32px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.gate__mark { display: block; width: 32px; height: auto; margin: 0 0 28px; opacity: .9; }
+.gate__label,
+.gate__field-label {
+  margin: 0;
+  font-family: var(--font-label), sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: rgba(234,227,213,0.68);
+}
+.gate__title {
+  margin: 14px 0 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(40px, 9vw, 56px);
+  line-height: 1;
+  letter-spacing: -.01em;
+}
+.gate__body {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(234,227,213,0.78);
+}
+.gate__form { display: grid; gap: 10px; margin-top: 34px; }
+.gate__field { position: relative; }
+.gate__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 64px 12px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0;
+  background: transparent;
+  color: #EAE3D5;
+  font-family: var(--font-label), sans-serif;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: .18em;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.gate__input:focus { border-bottom-color: rgba(234,227,213,0.7); }
+.gate__input:focus-visible { outline: none; }
+.gate__toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(234,227,213,0.68);
+  font-family: var(--font-label), sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  text-align: right;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gate__toggle:hover,
+.gate__toggle[aria-pressed="true"] { color: #EAE3D5; }
+.gate__toggle:focus-visible { outline: 1px solid #EAE3D5; outline-offset: 2px; }
+.gate__message {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #EAE3D5;
+}
+.gate__button {
+  margin-top: 18px;
+  min-height: 48px;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 15px 20px;
+  border: 1px solid #EAE3D5;
+  border-radius: 0;
+  background: #EAE3D5;
+  color: #1A1714;
+  font-family: var(--font-label), sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  transition: background .15s ease, color .15s ease;
+}
+.gate__button:hover:not(:disabled) { background: transparent; color: #EAE3D5; }
+.gate__button:focus-visible { outline: 1px solid #EAE3D5; outline-offset: 4px; }
+.gate__foot {
+  margin: 30px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(234,227,213,0.6);
+}
+.gate__foot a { color: #EAE3D5; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(234,227,213,0.4); }
+/* Named sign-in pages: space between the username and password fields. */
+.gate__field-label--next { margin-top: 18px; }

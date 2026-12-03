@@ -1,0 +1,27 @@
+{
+  "name": "mooka-boys-hq",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "(node scripts/prepare-showroom-assets.mjs || echo WARN: legacy showroom assets skipped) && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.4.0",
+    "@vercel/blob": "2.8.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.181.0",
+    "sharp": "0.35.5",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,97 @@
+@import url('https://fonts.googleapis.com/css2?family=League+Gothic&display=swap');
+.immersive-hq{min-height:100svh;background:#080503;color:#f5e8d9}
+.immersive-hq__hero{position:relative;isolation:isolate;height:100svh;height:100dvh;min-height:540px;overflow:hidden;background:#25170f}
+.immersive-hq__photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;display:block}
+.immersive-hq__photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
+.immersive-hq__brand{position:absolute;z-index:13;left:clamp(18px,4.6vw,80px);top:clamp(16px,2vw,32px);width:clamp(45px,5vw,72px);height:clamp(46px,5.4vw,75px);display:block}
+.immersive-hq__brand img{width:100%;height:100%;object-fit:contain;object-position:top center}
+.immersive-hq__sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.immersive-hq__title{position:absolute;z-index:2;left:4.7%;top:12.8%;margin:0;width:min(58vw,930px);pointer-events:none}
+.immersive-hq__title img{display:block;width:100%;height:auto}
+/* Recolour the existing transparent title only when the compound actually
+   switches to night. Preserve its daytime pixels, alpha, size and placement.
+   These filter values resolve to warm ivory (#e8dfcf) without adding a glow. */
+.immersive-hq[data-compound-state] .immersive-hq__title--locked img{transition:filter 1.5s ease}
+.immersive-hq[data-compound-state="night"] .immersive-hq__title--locked img{filter:brightness(0) invert(.8272) sepia(.2827) saturate(1.0122)}
+.immersive-hq__title-mobile{display:none!important}
+.immersive-hq__location{display:none;position:absolute;z-index:4;left:8%;top:32%;align-items:center;gap:5px;color:#130e0b;font-size:14px;letter-spacing:.1em;font-weight:750;pointer-events:none}
+.immersive-hq__location svg{width:15px;height:17px;fill:#130e0b;stroke:#130e0b}
+.immersive-hq__scene{position:absolute;z-index:5;pointer-events:none}
+.immersive-hq__hotspots{position:absolute;inset:0;pointer-events:none}
+.immersive-hq__hotspot{position:absolute;display:block;pointer-events:auto;background:transparent;-webkit-tap-highlight-color:transparent}
+@media(hover:hover) and (pointer:fine){.immersive-hq__hotspot{cursor:none}}
+.immersive-hq__hotspot:focus-visible{outline:2px dashed #fff4da;outline-offset:-4px;background:#ffcc7721}
+.immersive-hq__sign-off{position:absolute;z-index:2;pointer-events:none;object-fit:fill;opacity:1;transition:opacity .35s ease;user-select:none}
+.immersive-hq__sign-off--lit{opacity:0}
+.immersive-hq__fire{position:absolute;z-index:2;pointer-events:none;left:52%;top:64%;width:17%;height:17%;background:radial-gradient(ellipse,#ffa34079,#ff6c1e24 33%,transparent 72%);mix-blend-mode:screen;filter:blur(7px);opacity:0;transition:opacity .35s ease}
+.immersive-hq__fire--lit{opacity:1}
+.immersive-hq__cursor{position:fixed;z-index:30;pointer-events:none;transform:translate(16px,17px);display:flex;align-items:center;gap:12px;padding:10px 12px;background:#17110edb;color:#f5e8d9;backdrop-filter:blur(7px);border:1px solid #f5e8d970;box-shadow:0 6px 18px #0004;font-family:'League Gothic','Arial Narrow',Impact,sans-serif;font-size:22px;letter-spacing:.07em;line-height:1;text-transform:uppercase;white-space:nowrap}
+.immersive-hq__cursor span{font-family:Arial,sans-serif;font-size:17px;font-weight:300}
+.immersive-hq__footer{position:absolute;z-index:14;left:clamp(20px,4vw,62px);right:clamp(20px,4vw,62px);bottom:calc(25px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+.immersive-hq__weather{pointer-events:none;color:#f5e8d9;text-shadow:0 1px 7px #21110db0}
+.immersive-hq__weather>div{display:flex;align-items:center;gap:13px;font-size:clamp(13px,1.3vw,19px);font-weight:600;white-space:nowrap}
+.immersive-hq__weather>div>span:first-child{color:#ffc14b;font-size:24px}
+.immersive-hq__separator{height:20px;width:1px;background:#f5e8d9;opacity:.7}
+.immersive-hq__weather small{display:block;font-size:clamp(10px,.8vw,12px);font-weight:700;letter-spacing:.12em;margin-top:5px}
+.immersive-hq__hint{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);margin:0;font-size:11px;font-weight:700;letter-spacing:.22em;white-space:nowrap;opacity:0;transition:opacity .4s ease;text-shadow:0 1px 6px #000b}
+.immersive-hq__hint--visible{opacity:.95}
+.immersive-hq__explore{position:relative;pointer-events:auto}
+.immersive-hq__explore>button{display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid #f7e9d0a6;color:#fff7e9;background:#160f0bb0;backdrop-filter:blur(9px);padding:11px 14px 10px 19px;min-width:124px;min-height:46px;font-family:'League Gothic','Arial Narrow',Impact,sans-serif;font-size:20px;letter-spacing:.075em;line-height:1}
+.immersive-hq__explore>button:hover,.immersive-hq__explore>button:focus-visible{background:#24160edf;border-color:#fff2db}
+.immersive-hq__explore>button>span{font-family:Arial,sans-serif;font-size:17px;font-weight:400}
+.immersive-hq__menu{position:absolute;bottom:calc(100% + 12px);right:0;width:min(350px,calc(100vw - 38px));background:#1c1510f2;border:1px solid #ead6bb8c;box-shadow:0 20px 45px #0008;backdrop-filter:blur(16px);padding:10px;display:flex;flex-direction:column}
+.immersive-hq__menu>a{display:flex;align-items:center;gap:15px;padding:14px 12px;color:#f8eddd;font-family:'League Gothic','Arial Narrow',Impact,sans-serif;letter-spacing:.065em;font-size:24px;line-height:1}
+.immersive-hq__menu>a:hover,.immersive-hq__menu>a:focus-visible{background:#b5532966}
+.immersive-hq__menu small{font-family:Arial,sans-serif;font-size:11px;color:#d4b799;font-weight:700;letter-spacing:.03em;min-width:19px}
+.immersive-hq__menu>a span{font-family:Arial,sans-serif;font-size:18px;margin-left:auto}
+.immersive-hq__veil{position:absolute;z-index:13;inset:0;background:#0d0805;opacity:0;pointer-events:none;transition:opacity .38s ease}
+.immersive-hq__hero--entering .immersive-hq__veil{opacity:.26}
+@media(max-width:900px){.immersive-hq__title{top:16%;width:65vw}}
+@media(max-width:600px){
+ .immersive-hq__photo img{object-position:51.5% 50%}
+ .immersive-hq__brand{left:21px;top:max(17px,env(safe-area-inset-top));width:45px;height:57px}
+ .immersive-hq__title{left:7%;top:13.5%;width:min(77%,350px)}
+ .immersive-hq__title-desktop{display:none!important}
+ .immersive-hq__title-mobile{display:block!important}
+ .immersive-hq__location{display:flex}
+ .immersive-hq__footer{left:16px;right:16px;bottom:calc(19px + env(safe-area-inset-bottom))}
+ .immersive-hq__weather>div{font-size:14px;gap:7px}
+ .immersive-hq__weather>div>span:first-child{font-size:18px}
+ .immersive-hq__weather small{font-size:9px;letter-spacing:.06em}
+ .immersive-hq__explore>button{min-width:92px;min-height:43px;padding:10px 11px;font-size:19px;gap:8px}
+ .immersive-hq__hint{bottom:calc(100% + 20px);font-size:10px;letter-spacing:.16em}
+}
+@media(prefers-reduced-motion:reduce){.immersive-hq *, .immersive-hq *::before,.immersive-hq *::after{transition:none!important;animation:none!important}}
+
+
+/* Mobile reference: page identity ONLY on the three requested destination pages.
+   300 tracking = 0.3em; Circe Rounded Light resolves when a licensed font is available. */
+.section-scene__title{
+ position:absolute;z-index:18;left:0;right:0;bottom:clamp(34px,5.5svh,70px);
+ margin:0;padding:0 14px;color:#f7ece0;text-align:center;
+ font-family:'Circe Rounded Light','Circe Rounded','Avenir Next','Helvetica Neue',Arial,sans-serif;
+ font-weight:300;font-size:clamp(24px,2.7vw,36px);line-height:1.18;
+ letter-spacing:.3em;text-shadow:0 2px 18px #0009;pointer-events:none;
+}
+/* On phones the name is a cinematic single line near the ground, not a
+   second page masthead. No subtitle, underline or 'Mooka Boys HQ' kicker. */
+@media(max-width:650px){
+ .immersive-hq__hero{min-height:100svh;min-height:100dvh}
+ .immersive-hq__photo img{object-position:51.5% 50%}
+ .section-scene__title{
+  bottom:calc(9.2svh + env(safe-area-inset-bottom));
+  padding:0 10px;
+  font-size:clamp(28px,9vw,40px);
+  letter-spacing:.3em;
+  white-space:nowrap;
+ }
+}
+
+/* Unfinished destinations retain the approved compound photograph. */
+.section-scene__coming-soon{
+ position:absolute;z-index:18;left:18px;right:18px;bottom:calc(8svh + env(safe-area-inset-bottom));
+ text-align:center;color:#f7ece0;text-shadow:0 2px 18px #000a;pointer-events:none;
+}
+.section-scene__coming-soon p{font:500 10px/1.4 Arial,sans-serif;letter-spacing:.22em;margin:0 0 8px}
+.section-scene__coming-soon h1{font-family:'Circe Rounded Light','Avenir Next','Helvetica Neue',Arial,sans-serif;font-size:clamp(29px,5vw,48px);font-weight:300;letter-spacing:.17em;line-height:1.2;margin:0}
+@media(max-width:650px){.section-scene__coming-soon{bottom:calc(9svh + env(safe-area-inset-bottom))}.section-scene__coming-soon h1{font-size:clamp(26px,7vw,34px)}}
