@@ -1,0 +1,109 @@
+/* The cabinet is a velvet-lined gallery, not a conventional boxed shop. */
+.cabinet-gallery{--bone:#eee4d6;--muted:#ab9c8b;--amber:#e0b18a;min-height:100dvh;color:var(--bone);background:#100d0b;font-family:Arial,sans-serif;padding:0 5.2% 28px}
+.cabinet-gallery *{box-sizing:border-box}
+.cabinet-gallery button,.cabinet-gallery input,.cabinet-gallery select{font:inherit}
+.cabinet-gallery button{cursor:pointer;color:inherit}
+.cabinet-masthead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;min-height:70px;border-bottom:1px solid #a97d572d}
+.cabinet-return,.cabinet-brand,.cabinet-location{color:var(--muted);font-size:10px;letter-spacing:.17em;text-transform:uppercase;text-decoration:none}
+.cabinet-brand{font-size:13px;letter-spacing:.36em;color:var(--bone)}
+.cabinet-location{text-align:right}
+.cabinet-return:hover,.cabinet-footer a:hover{color:var(--amber)}
+.cabinet-intro{padding:clamp(32px,6vh,70px) 0 30px}
+.cabinet-eyebrow{font-size:10px;font-weight:600;letter-spacing:.29em;color:var(--amber);text-transform:uppercase;margin:0 0 14px}
+.cabinet-intro h1{font-family:"Circe Rounded Light","Helvetica Neue",Arial,sans-serif;font-size:clamp(28px,4vw,58px);font-weight:300;letter-spacing:.14em;line-height:1.2;margin:0}
+.cabinet-subtitle{font-size:13px;letter-spacing:.035em;color:var(--muted);margin:14px 0 0}
+.cabinet-tray-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #8a6c5538;gap:2%;margin:0 0 28px}
+.cabinet-tray-link{display:flex;align-items:baseline;gap:10px;position:relative;background:none;border:0;padding:12px 2px 17px;text-align:left}
+.cabinet-tray-link small{font-size:9px;letter-spacing:.15em;color:#a6917c}
+.cabinet-tray-link span{font-size:clamp(11px,1.5vw,17px);letter-spacing:.07em;font-weight:300;white-space:nowrap}
+.cabinet-tray-link::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:transparent;transition:background .2s}
+.cabinet-tray-link[aria-current=page]::after{background:#e6b58c;box-shadow:0 0 10px #d7924f55}
+.cabinet-tray-link[aria-current=page] span,.cabinet-tray-link:hover span{color:var(--amber)}
+.cabinet-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;margin-bottom:20px}
+.cabinet-stage-nav,.cabinet-format-nav{display:flex;flex-wrap:wrap;align-items:center;gap:7px 18px}
+.cabinet-stage-nav button,.cabinet-format-nav button{border:0;background:none;padding:8px 0;white-space:nowrap;font-size:12px;color:var(--muted);border-bottom:1px solid transparent}
+.cabinet-stage-nav button[aria-pressed=true],.cabinet-format-nav button[aria-pressed=true]{color:var(--bone);border-bottom-color:var(--amber)}
+.cabinet-format-nav{border-left:1px solid #82664c55;padding-left:22px}
+.cabinet-search{margin-left:auto}
+.cabinet-search input{color:var(--bone);background:transparent;border:0;border-bottom:1px solid #8a6c5566;border-radius:0;font-size:12px;padding:8px 0;width:min(180px,100%);outline:none}
+.cabinet-search input:focus{border-bottom-color:var(--amber)}
+.cabinet-velvet{min-height:300px;padding:clamp(16px,3vw,42px);background:radial-gradient(ellipse at 50% 0,#32241d55,transparent 65%),repeating-linear-gradient(116deg,#ffffff01 0,#ffffff01 1px,transparent 1px,transparent 4px),#080706;box-shadow:inset 0 8px 24px #000b,inset 0 0 0 1px #79594142;position:relative}
+.cabinet-inventory-line{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.cabinet-empty{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--muted);padding:20px}
+.cabinet-empty p{font-family:"Circe Rounded Light","Helvetica Neue",Arial,sans-serif;color:var(--bone);font-weight:300;font-size:clamp(22px,3vw,32px);letter-spacing:.045em;margin:0}
+.cabinet-empty>span{font-size:13px}
+.cabinet-empty .cabinet-empty-index{font-size:9px;letter-spacing:.26em;color:var(--amber)}
+.cabinet-empty button,.cabinet-notice button,.cabinet-more,.cabinet-buy,.cabinet-close{color:var(--amber);border:0;background:none;padding:12px 0;letter-spacing:.08em;font-size:12px;text-decoration:none}
+.cabinet-notice{padding:25px 0;font-size:13px;color:#d7ae8e}
+.cabinet-stones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:26px}
+.cabinet-stone{border:0;background:transparent;text-align:left;padding:0 0 12px;min-width:0}
+.cabinet-stone-photo{aspect-ratio:1.15;display:grid;place-items:center;overflow:hidden;background:#0d0c0b}
+.cabinet-stone-photo img{width:100%;height:100%;object-fit:contain;transition:transform .4s ease}
+.cabinet-stone:hover .cabinet-stone-photo img{transform:scale(1.045)}
+.cabinet-stone-photo>span{color:var(--muted);font-size:11px}
+.cabinet-stone-meta{padding:14px 0 0;border-bottom:1px solid #8a6c5538}
+.cabinet-stone-meta small{color:var(--amber);font-size:9px;letter-spacing:.17em;text-transform:uppercase}
+.cabinet-stone-meta h2{font-size:15px;font-weight:400;line-height:1.45;letter-spacing:.035em;margin:6px 0}
+.cabinet-stone-meta p{color:var(--muted);margin:0 0 12px;font-size:12px}
+.cabinet-loading-more{font-size:11px;color:var(--muted);text-align:center}
+.cabinet-more{display:block;margin:20px auto 0}
+.cabinet-footer{display:flex;justify-content:space-between;gap:12px;padding:22px 0;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.cabinet-footer a{text-decoration:none;color:inherit}
+.cabinet-detail{padding:0;border:1px solid #61462e;color:var(--bone);background:#100d0b;width:min(1000px,94vw);max-height:90dvh;overflow:auto}
+.cabinet-detail::backdrop{background:#000c;backdrop-filter:blur(5px)}
+.cabinet-detail-content{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:32px;padding:52px 32px 32px}
+.cabinet-close{position:absolute;top:8px;right:24px}
+.cabinet-detail-media{min-width:0}
+.cabinet-detail-main-photo{width:100%;aspect-ratio:1;object-fit:contain;background:#080706}
+.cabinet-thumbnails{display:flex;gap:8px;overflow:auto;margin-top:10px}
+.cabinet-thumbnails button{background:none;border:0;border-bottom:1px solid transparent;padding:0 0 4px}
+.cabinet-thumbnails button[aria-pressed=true]{border-bottom-color:var(--amber)}
+.cabinet-thumbnails img{width:58px;height:58px;object-fit:contain}
+.cabinet-detail-media video{width:100%;margin-top:16px}
+.cabinet-detail-info h2{font-family:"Circe Rounded Light","Helvetica Neue",Arial,sans-serif;font-weight:300;font-size:clamp(25px,3vw,42px);line-height:1.2;letter-spacing:.05em;margin:0 0 16px}
+.cabinet-detail-price{font-size:19px;letter-spacing:.07em}
+.cabinet-description{white-space:pre-wrap;font-size:14px;line-height:1.65;color:var(--muted)}
+.cabinet-variant{display:grid;gap:8px;font-size:12px;color:var(--muted);margin:18px 0}
+.cabinet-variant select{background:#17110e;color:var(--bone);border:0;border-bottom:1px solid #8a6c55;padding:8px 0}
+.cabinet-buy{border-bottom:1px solid #b2835e;font-size:15px;margin:12px 0 0}
+.cabinet-buy:disabled{opacity:.5;cursor:wait}
+.cabinet-muted,.cabinet-error{font-size:12px;color:var(--muted);line-height:1.5}
+.cabinet-error{color:#edaa80}
+.cabinet-gallery button:focus-visible,.cabinet-gallery a:focus-visible{outline:1px solid var(--amber);outline-offset:5px}
+.cabinet-gallery .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){.cabinet-gallery{padding:0 5% 20px}.cabinet-masthead{min-height:58px;grid-template-columns:1fr 1fr}.cabinet-brand{text-align:right;letter-spacing:.22em}.cabinet-location{display:none}.cabinet-return{font-size:9px;letter-spacing:.09em}.cabinet-tray-nav{display:flex;overflow-x:auto;gap:23px;margin-bottom:18px}.cabinet-tray-link{flex-shrink:0;gap:5px}.cabinet-tray-link span{font-size:14px}.cabinet-toolbar{gap:10px 18px}.cabinet-stage-nav,.cabinet-format-nav{gap:12px}.cabinet-format-nav{border:0;padding-left:0}.cabinet-search{margin-left:0;width:100%}.cabinet-search input{width:100%}.cabinet-stones{grid-template-columns:repeat(2,minmax(0,1fr))}.cabinet-velvet{padding:16px}.cabinet-detail-content{grid-template-columns:1fr;padding:45px 18px 24px;gap:20px}.cabinet-detail-info h2{font-size:27px}.cabinet-footer{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.cabinet-stone-photo img{transition:none}}
+
+/* In-room specimen tray variant: only the stone photographs and selection cues. */
+.cabinet-gallery--embedded{min-height:0;padding:0;background:transparent}
+.cabinet-gallery--embedded .cabinet-masthead,.cabinet-gallery--embedded .cabinet-tray-nav,.cabinet-gallery--embedded .cabinet-toolbar,.cabinet-gallery--embedded .cabinet-footer,.cabinet-gallery--embedded .cabinet-eyebrow,.cabinet-gallery--embedded .cabinet-inventory-line{display:none}
+.cabinet-gallery--embedded .cabinet-intro{padding:4px 0 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cabinet-gallery--embedded .cabinet-intro h1{font-size:clamp(20px,3vw,33px);letter-spacing:.18em;color:#e8dfcf}
+.cabinet-gallery--embedded .cabinet-subtitle{font-size:10px;letter-spacing:.10em;text-transform:uppercase;margin:0}
+.cabinet-gallery--embedded .cabinet-velvet{min-height:0;padding:10px;background:#110e0c;box-shadow:inset 0 3px 12px #000,inset 0 0 0 1px #655442}
+.cabinet-gallery--embedded .cabinet-stones{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.cabinet-gallery--embedded .cabinet-stone{padding:0;border:1px solid #42362c;box-shadow:inset 0 0 12px #0008;background:#181410}
+.cabinet-gallery--embedded .cabinet-stone:hover,.cabinet-gallery--embedded .cabinet-stone:focus-visible{border-color:#bf9f78}
+.cabinet-gallery--embedded .cabinet-stone-photo{aspect-ratio:1.25;background:#100e0c}
+.cabinet-gallery--embedded .cabinet-stone-meta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+.cabinet-gallery--embedded .cabinet-detail{width:min(820px,90vw);max-height:78dvh;background:#171310f5;border:1px solid #74614a;color:#e8dfcf;margin:auto;box-shadow:0 20px 70px #0009}
+.cabinet-gallery--embedded .cabinet-detail::backdrop{background:#08060462;backdrop-filter:none}
+.cabinet-gallery--embedded .cabinet-detail-info h2{letter-spacing:.13em;text-transform:uppercase;font-size:clamp(22px,2.7vw,34px)}
+.cabinet-gallery--embedded .cabinet-detail-info .cabinet-eyebrow{display:block}
+.cabinet-gallery--embedded .cabinet-buy{color:#e8dfcf;font-size:12px;letter-spacing:.14em;border-color:#c2a17c}
+@media(max-width:760px){.cabinet-gallery--embedded .cabinet-stones{grid-template-columns:repeat(2,minmax(0,1fr))}.cabinet-gallery--embedded .cabinet-intro{display:block}.cabinet-gallery--embedded .cabinet-subtitle{margin-top:8px}.cabinet-gallery--embedded .cabinet-detail{max-height:85dvh}}
+
+/* Inspect within the pulled-out tray rather than opening a second modal. */
+.cabinet-gallery--embedded .cabinet-velvet[hidden]{display:none}
+.cabinet-specimen-focus{outline:none;background:radial-gradient(ellipse at 50% 0,#3b302366,transparent 72%),#110e0c;box-shadow:inset 0 0 0 1px #675541,inset 0 6px 18px #0008;animation:specimen-inspect .38s ease both}
+.cabinet-specimen-focus .cabinet-detail-content{padding:48px 16px 18px;gap:22px}
+.cabinet-specimen-focus .cabinet-close{left:16px;right:auto;top:0;min-height:44px;color:#e8dfcf}
+.cabinet-specimen-focus .cabinet-detail-main-photo{aspect-ratio:4/3;background:#100e0c;display:block}
+.cabinet-specimen-focus .cabinet-detail-info h2{margin:8px 0;color:#e8dfcf}
+.cabinet-specimen-focus .cabinet-description{font-size:13px}
+.cabinet-photo-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e8dfcf;font-size:11px;letter-spacing:.12em}
+.cabinet-photo-nav button{color:inherit;min-height:44px;min-width:44px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.cabinet-specimen-focus .cabinet-buy{min-height:44px}
+@keyframes specimen-inspect{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.cabinet-specimen-focus .cabinet-detail-content{padding:44px 10px 14px;gap:12px}.cabinet-specimen-focus .cabinet-detail-main-photo{aspect-ratio:4/3}.cabinet-specimen-focus .cabinet-close{left:10px}.cabinet-specimen-focus .cabinet-detail-info h2{font-size:23px}.cabinet-specimen-focus .cabinet-detail-price{margin:8px 0}}
+@media(prefers-reduced-motion:reduce){.cabinet-specimen-focus{animation:none}}

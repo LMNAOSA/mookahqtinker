@@ -1,0 +1,859 @@
+/* Engine A: pinned 100vh compound stage. Native page scroll is untouched.
+   Tokens and type live in brand-tokens.css. SHOP OPAL and the back chips are in fire-line.css. */
+.compound-engine {
+  position: relative;
+  background: var(--obsidian);
+}
+
+.compound-engine__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--obsidian);
+  /* Vertical swipes scroll the page; horizontal swipes pan the compound. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Static plate: first paint, no-WebGL fallback, and what the canvas fades over. */
+.compound-engine__fallback,
+.compound-engine__fallback img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.compound-engine__fallback img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  /* Matches the WebGL scene's 1.045 rest overscan, so pins line up and the fade-in doesn't jump. */
+  transform: scale(1.045);
+  transform-origin: 50% 50%;
+  transition: filter 0.45s ease, transform 0.7s ease;
+}
+
+/* No-WebGL night: the photograph taken down and cooled (the WebGL scene grades it properly). */
+.compound-engine__stage[data-night='true']:not(.compound-engine__stage--live) .compound-engine__fallback img {
+  filter: brightness(0.34) saturate(0.4) contrast(1.05);
+  transition: filter 1.2s ease, transform 0.7s ease;
+}
+
+/* No-WebGL equivalents of the shader focus and push. */
+.compound-engine__stage--focus:not(.compound-engine__stage--live) .compound-engine__fallback img {
+  filter: blur(6px) brightness(0.62);
+}
+.compound-engine__stage--push:not(.compound-engine__stage--live) .compound-engine__fallback img {
+  transform: translate(30%, -32%) scale(1.8);
+}
+
+.compound-engine__canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.compound-engine__stage--live .compound-engine__canvas { opacity: 1; }
+
+.compound-engine__fade {
+  position: absolute;
+  inset: 0;
+  background: var(--obsidian);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.compound-engine__stage--push:not(.compound-engine__stage--live) .compound-engine__fade { opacity: 1; }
+
+/* ---- Entrance: the photograph develops out of obsidian and settles back ------ */
+.compound-engine__fade { animation: compound-develop 1.8s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+.compound-engine__fallback, .compound-engine__canvas { animation: compound-settle 2.2s cubic-bezier(0.2, 0.7, 0.15, 1) both; }
+.compound-hud { animation: compound-arrive 0.9s ease 0.9s both; }
+@keyframes compound-develop { from { opacity: 1; } to { opacity: 0; } }
+@keyframes compound-settle { from { scale: 1.05; } to { scale: 1; } }
+@keyframes compound-arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Crosshair pins ---------------------------------------------------------- */
+
+.compound-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.compound-pins[data-dimmed='true'] { opacity: 0; }
+.compound-engine__stage--push .compound-pins { opacity: 0; }
+
+.compound-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+.compound-pins[data-dimmed='true'] .compound-pin { pointer-events: none; }
+.compound-pin[data-offscreen='true'] { visibility: hidden; }
+
+/* An ember in the orange of the lit M: a hot core, a soft glow and a thin dark
+   edge so it holds against the sunlit peach walls. A hairline leads to the tag. */
+.compound-pin {
+  --ember: 242, 146, 72;
+  --ember-glow: 0.55;
+}
+.compound-engine[data-light='dusk'] .compound-pin, .closeup[data-room-light='dusk'] .compound-pin { --ember-glow: 0.7; }
+.compound-engine[data-light='night'] .compound-pin, .closeup[data-room-light='night'] .compound-pin { --ember-glow: 0.85; }
+.compound-pin__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fff3e0 0 24%, #ffc58a 42%, rgb(var(--ember)) 72%);
+  box-shadow:
+    0 0 0 1px rgba(11, 11, 10, 0.75),
+    0 0 9px 3px rgba(var(--ember), var(--ember-glow)),
+    0 0 24px 8px rgba(var(--ember), calc(var(--ember-glow) * 0.5));
+  transition: scale 0.2s ease, box-shadow 0.2s ease;
+}
+/* Pins arrive one by one once the scene has settled. */
+.compound-pin__ring, .compound-pin__tag { animation: compound-pin-arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(1.5s + var(--i, 0) * 0.14s); }
+@keyframes compound-pin-arrive { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+/* A fine ember ring around the core tells a pin from the veranda's string lights. */
+.compound-pin__ring::before {
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(var(--ember), 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(11, 11, 10, 0.4), inset 0 0 0 1px rgba(11, 11, 10, 0.4);
+  content: '';
+}
+/* A slow breath of warm light around the ember, staggered so the pins don't pulse in step. */
+.compound-pin__ring::after {
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(var(--ember), 0.7);
+  border-radius: 50%;
+  content: '';
+  animation: compound-pin-pulse 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 0.6s);
+}
+@keyframes compound-pin-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+.compound-pin__tag {
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  padding: 3px 7px;
+  white-space: nowrap;
+  background: rgba(11, 11, 10, 0.62);
+  border: var(--hairline);
+  color: #fff;
+  font-family: var(--font-label), system-ui, sans-serif; font-weight: 400;
+  font-size: var(--t-label-sm, 11px);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+/* The hairline from the ember to its tag. */
+.compound-pin__tag::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 7px;
+  height: 1px;
+  background: rgba(var(--ember), 0.75);
+  content: '';
+}
+.compound-pin[data-flip='true'] .compound-pin__tag { left: auto; right: 34px; }
+/* Lee, 2026-11-30: a node with nothing behind it yet carries "Coming soon", centred under its title. */
+.compound-pin__soon {
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  color: rgba(var(--ember), 0.95);
+}
+.compound-pin[data-flip='true'] .compound-pin__tag::before { right: auto; left: 100%; }
+.compound-pin:hover .compound-pin__ring,
+.compound-pin:focus-visible .compound-pin__ring {
+  scale: 1.3;
+  box-shadow:
+    0 0 0 1px rgba(11, 11, 10, 0.6),
+    0 0 10px 3px rgba(var(--ember), 0.95),
+    0 0 30px 9px rgba(var(--ember), 0.5);
+}
+.compound-pin:hover .compound-pin__tag,
+.compound-pin:focus-visible .compound-pin__tag { border-color: rgba(var(--ember), 0.8); background: rgba(11, 11, 10, 0.78); }
+.compound-pin:focus-visible { outline: 1px solid rgba(var(--ember), 0.9); outline-offset: 2px; }
+
+/* ---- Top scrim: keeps the HUD legible against the sunlit sky ------------------ */
+
+.compound-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(128px + env(safe-area-inset-top));
+  background: linear-gradient(to bottom, rgba(11, 11, 10, 0.74), rgba(11, 11, 10, 0.42) 42%, rgba(11, 11, 10, 0));
+  pointer-events: none;
+}
+
+/* ---- HUD --------------------------------------------------------------------- */
+
+.compound-hud { position: absolute; inset: 0; pointer-events: none; }
+
+.compound-mark {
+  position: absolute;
+  left: clamp(16px, 3.2vw, 56px);
+  top: calc(18px + env(safe-area-inset-top));
+  color: #fff;
+  text-decoration: none;
+  /* The wordmark in the label face: ExtraLight, widely tracked, on the scrim. */
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-weight: 200;
+  font-size: clamp(22px, 1.7vw, 26px);
+  letter-spacing: 0.38em;
+  text-shadow: 0 1px 10px rgba(11, 11, 10, 0.6);
+  pointer-events: auto;
+}
+.compound-mark:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* The Andamooka clock and weather in the label face (its own styles default to Arial). */
+.compound-engine .compound-hud .hq-local-weather { font-family: var(--font-label), Arial, sans-serif; }
+.compound-engine .compound-hud .hq-local-label { font-weight: 400; letter-spacing: 0.2em; }
+.compound-engine .compound-hud .hq-local-reading { font-weight: 300; letter-spacing: 0.04em; }
+
+/* SHOP OPAL: the paper plate with the Fire line (Lee, 2026-11-30). Styles are in fire-line.css;
+   this rule only places it in the HUD. */
+.compound-shop {
+  position: absolute;
+  right: clamp(22px, 3.2vw, 56px);
+  top: calc(100px + env(safe-area-inset-top));
+  pointer-events: auto;
+}
+
+.compound-roombar { display: none; }
+
+@media (max-width: 767px) {
+  /* Below 22px ExtraLight breaks up over the sky, so phones get Light, sized to clear the clock. */
+  .compound-mark { font-weight: 300; font-size: 14px; letter-spacing: 0.26em; top: calc(22px + env(safe-area-inset-top)); }
+  .compound-shop { right: 17px; top: calc(82px + env(safe-area-inset-top)); }
+  .compound-roombar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+    background: var(--obsidian);
+    border-top: var(--hairline);
+    scrollbar-width: none;
+  }
+  .compound-roombar__item { display: flex; align-items: center; white-space: nowrap; }
+  .compound-roombar__dot { color: rgba(255, 255, 255, 0.4); padding: 0 2px; }
+  .compound-roombar button {
+    background: none; border: 0; color: #fff; padding: 6px 5px; cursor: pointer;
+    font-family: var(--font-label), system-ui, sans-serif; font-weight: 400; font-size: var(--t-label-sm, 11px); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+}
+
+/* ---- Room dialogs -------------------------------------------------------------- */
+
+.room-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  max-width: 100vw;
+  max-height: 100svh;
+  overflow: visible;
+}
+/* The shader does the defocus; the native backdrop stays clear. */
+.room-dialog::backdrop { background: transparent; }
+.room-dialog[open] { animation: room-in 0.45s ease both; }
+@keyframes room-in { from { opacity: 0; } to { opacity: 1; } }
+/* Artifacts are set down on the table: dropped in at a steeper angle, then settle to their own tilt. */
+.room-dialog[open] .room-stack > * { animation: artifact-settle 0.75s cubic-bezier(0.2, 0.8, 0.25, 1.12) 0.42s both; }
+.room-dialog[open] .room-stack > *:nth-child(2) { animation-delay: 0.54s; }
+.room-dialog[open] .room-stack > *:nth-child(3) { animation-delay: 0.66s; }
+/* Once set down, the artifacts breathe: a slow, slight sway, as if the paper is not quite flat. */
+.room-dialog[open] .room-stack { animation: artifact-sway 7s ease-in-out 1.4s infinite alternate; }
+@keyframes artifact-sway { from { rotate: -0.5deg; } to { rotate: 0.5deg; } }
+@keyframes artifact-settle {
+  from { opacity: 0; translate: 0 36px; rotate: -4deg; scale: 0.96; }
+  60% { opacity: 1; }
+  to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+.room-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-height: calc(100svh - 32px);
+  padding: 16px;
+}
+
+.artifact-card {
+  width: min(560px, calc(100vw - 40px));
+  max-height: calc(100svh - 120px);
+  overflow: auto;
+  padding: clamp(20px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.artifact-card > * { flex: none; }
+.artifact-card h2 { margin: 0; font-size: clamp(32px, 4vw, 46px); }
+.artifact-card p { margin: 0; line-height: 1.55; font-size: var(--t-text); }
+.artifact-card__sub { font-family: var(--font-display), serif; font-size: 20px !important; font-style: italic; }
+
+.artifact-card--dark { background: var(--obsidian); color: #EDE7DC; border: var(--hairline); }
+.artifact-card--dark .caps { color: rgba(255, 255, 255, 0.62); }
+.artifact-card--paper { background: var(--paper-grain) 0 0 / 128px 128px repeat, var(--paper); color: var(--ink); border: var(--hairline-ink); }
+.artifact-card--paper .caps { color: rgba(26, 23, 20, 0.66); }
+
+.workshop-visual { margin: 0; border: var(--hairline); aspect-ratio: 16 / 9; overflow: hidden; }
+.workshop-visual img, .workshop-visual video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0; border-top: var(--hairline); }
+.spec-grid > div { padding: 12px 12px 12px 0; }
+.spec-grid > div + div { padding-left: 12px; border-left: var(--hairline); }
+.spec-grid dd { margin: 4px 0 0; font-size: var(--t-text); }
+
+.stage-list { list-style: none; margin: 0; padding: 0; border-top: var(--hairline); }
+.stage-list li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 9px 0; border-bottom: var(--hairline); font-size: var(--t-text); align-items: baseline; }
+
+.hairline-link {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-label), system-ui, sans-serif; font-weight: 400;
+  font-size: var(--t-label-sm);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hairline-link--ink { border-color: rgba(26, 23, 20, 0.5); }
+.hairline-link--pending { opacity: 0.5; cursor: not-allowed; }
+.artifact-card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.dispatch-list { list-style: none; margin: 0; padding: 0; border-top: var(--hairline-ink); }
+.dispatch-list li { padding: 12px 0; border-bottom: var(--hairline-ink); display: grid; gap: 6px; }
+.dispatch-list__board p { font-size: 1.05em; }
+
+/* A compact chip, bottom centre, labelled in words rather than a bare ×.
+   Its look (obsidian plate with the Fire line on hover) is in fire-line.css. */
+
+/* The ledger sheet: archival paper swept up over the defocused yard on a tilt,
+   with its top edge left showing the scene. The artifacts are set down on it. */
+.room-sheet {
+  position: fixed;
+  left: -12vw;
+  right: -12vw;
+  top: 21svh;
+  bottom: -30svh;
+  background:
+    var(--paper-grain) 0 0 / 128px 128px repeat,
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(26, 23, 20, 0.07) 31px 32px),
+    linear-gradient(to right, transparent calc(12vw + 72px), rgba(26, 23, 20, 0.12) calc(12vw + 72px) calc(12vw + 73px), transparent calc(12vw + 73px)),
+    /* An older, handled ledger: a shade deeper than the fresh paper cards set on it. */
+    linear-gradient(rgba(26, 23, 20, 0.075), rgba(26, 23, 20, 0.075)),
+    var(--paper);
+  border-top: 1px solid rgba(26, 23, 20, 0.18);
+  rotate: -2.5deg;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: room-sheet-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s both;
+}
+@keyframes room-sheet-in {
+  from { translate: 0 90svh; rotate: -9deg; }
+  to { translate: 0 0; rotate: -2.5deg; }
+}
+.room-dialog .room-stack { position: relative; }
+
+/* ---- The Shed ledger (full bleed) ---------------------------------------------- */
+
+.room-dialog--shed { width: 100vw; height: 100svh; }
+.ledger {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  overflow: auto;
+  background-color: var(--paper);
+  /* Paper grain under faint ruled ledger lines. */
+  background-image: var(--paper-grain), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(26, 23, 20, 0.07) 31px 32px);
+  background-size: 128px 128px, auto;
+  color: var(--ink);
+  padding: clamp(20px, 4vw, 56px) clamp(16px, 5vw, 72px) 110px;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.ledger .caps { color: rgba(26, 23, 20, 0.66); }
+.ledger__head { display: grid; gap: 10px; max-width: 720px; }
+.ledger__head h2 { margin: 0; font-size: clamp(36px, 5vw, 64px); }
+.ledger__head p { margin: 0; line-height: 1.55; }
+
+.ledger__spread { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: clamp(20px, 4vw, 56px); border-top: var(--hairline-ink); padding-top: 24px; }
+.ledger__index { list-style: none; margin: 0; padding: 0; }
+.ledger__index button {
+  width: 100%; text-align: left; display: grid; gap: 3px; padding: 12px 0; background: none; border: 0;
+  border-bottom: var(--hairline-ink); color: var(--ink); cursor: pointer; font: inherit;
+}
+.ledger__index button span:nth-child(2) { font-family: var(--font-display), serif; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.ledger__index button[aria-current='true'] span:nth-child(2) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.ledger__entry { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: clamp(20px, 3vw, 44px); align-items: start; }
+.ledger__text { display: grid; gap: 12px; }
+.ledger__text h3 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); }
+.ledger__text p { margin: 0; line-height: 1.6; max-width: 56ch; }
+
+.portrait { position: relative; margin: 0; padding: 10px 10px 12px; background: #F4EFE5; border: var(--hairline-ink); }
+.portrait video, .portrait img, .portrait__empty { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #D9D0BF; }
+.portrait__empty { display: grid; place-items: center; }
+.portrait figcaption { margin-top: 8px; font-size: var(--t-label-sm, 11px); }
+.portrait__tape { position: absolute; width: 74px; height: 22px; background: rgba(234, 227, 213, 0.72); border: 1px solid rgba(26, 23, 20, 0.08); }
+.portrait__tape--a { top: -9px; left: -16px; transform: rotate(-32deg); }
+.portrait__tape--b { top: -9px; right: -16px; transform: rotate(32deg); }
+
+.ledger > .room-close { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; }
+
+@media (max-width: 767px) {
+  .ledger__spread, .ledger__entry { grid-template-columns: 1fr; }
+  .ledger__index { display: flex; overflow-x: auto; gap: 14px; }
+  .ledger__index li { flex: none; }
+  .ledger__index button { border-bottom: 0; }
+  .portrait { max-width: 260px; }
+  .stage-list li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---- The Fire Pit dock ----------------------------------------------------------- */
+
+.firepit-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 24px));
+  background: rgba(11, 11, 10, 0.86);
+  border: var(--hairline);
+  color: #fff;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+  animation: room-in 0.45s ease both;
+}
+.firepit-dock__row { display: flex; align-items: center; gap: 12px; }
+.firepit-dock__meta { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.firepit-dock__meta .caps { color: rgba(255, 255, 255, 0.62); }
+.firepit-dock select {
+  width: 100%; background: transparent; color: #fff; border: 0; border-bottom: var(--hairline);
+  font-family: var(--font-body), sans-serif; font-size: var(--t-text); padding: 2px 0;
+}
+.firepit-dock select option { color: #000; }
+.firepit-dock__play, .firepit-dock__close {
+  width: 40px; height: 40px; flex: none; background: none; border: var(--hairline); color: #fff; cursor: pointer;
+}
+.firepit-dock__play:disabled { opacity: 0.4; cursor: not-allowed; }
+.firepit-dock__scrub { display: flex; align-items: center; gap: 10px; }
+.firepit-dock__scrub input { flex: 1; accent-color: #EDE7DC; }
+.firepit-dock__scrub .caps { font-size: var(--t-label-sm, 11px); color: rgba(255, 255, 255, 0.62); min-width: 44px; }
+
+@media (max-width: 767px) {
+  .firepit-dock { bottom: calc(62px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compound-engine__canvas, .compound-pins, .compound-engine__fallback img { transition: none; }
+  .compound-pin__ring::after { animation: none; opacity: 0; }
+  .compound-engine__fade, .compound-engine__fallback, .compound-engine__canvas, .compound-hud,
+  .compound-pin__ring, .compound-pin__tag,
+  .room-dialog[open] .room-stack > *, .room-dialog[open] .room-stack, .room-sheet { animation: none; }
+  .room-dialog[open], .firepit-dock { animation: none; }
+}
+
+/* ---- Close-up rooms: the Workshop and Shed interiors ------------------------------- */
+
+.closeup {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+.closeup__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* clip, not just hidden: focus on an off-screen hotspot must not scroll the plate away. */
+  overflow: clip;
+  background: transparent;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The plate is sized and moved by script (cover fit, pan, damped parallax). */
+.closeup__plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+/* The lens carries the arrival zoom blur and the dolly toward a hotspot. */
+.closeup__lens {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.7s cubic-bezier(0.3, 0, 0.15, 1), filter 0.55s ease;
+  animation: closeup-arrive 1.05s cubic-bezier(0.2, 0.7, 0.15, 1) 0.32s backwards;
+}
+.closeup__img, .closeup__ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.closeup__ghost { opacity: 0; mix-blend-mode: screen; }
+.closeup__ghost--a { animation: closeup-ghost-a 1.05s ease-out 0.32s; }
+.closeup__ghost--b { animation: closeup-ghost-b 1.05s ease-out 0.32s; }
+@keyframes closeup-arrive {
+  from { opacity: 0; scale: 1.16; filter: blur(10px) brightness(1.25); }
+  35% { opacity: 1; }
+  to { opacity: 1; scale: 1; filter: blur(0) brightness(1); }
+}
+@keyframes closeup-ghost-a { from { opacity: 0.38; scale: 1.06; } to { opacity: 0; scale: 1.01; } }
+@keyframes closeup-ghost-b { from { opacity: 0.26; scale: 1.12; } to { opacity: 0; scale: 1.02; } }
+
+/* Leaving: pull back out through the blur, and the yard refocuses underneath. */
+.closeup--leaving .closeup__lens { animation: closeup-leave 0.42s cubic-bezier(0.5, 0, 0.75, 0) both; }
+.closeup--leaving .closeup__head, .closeup--leaving .closeup__chips, .closeup--leaving .closeup__bar,
+.closeup--leaving .closeup__shop { opacity: 0; transition: opacity 0.2s ease; }
+@keyframes closeup-leave { to { opacity: 0; scale: 1.1; filter: blur(10px); } }
+
+/* A hotspot opened: dolly toward it, defocus and dim the room. */
+.closeup--focus .closeup__lens {
+  transform: translate3d(var(--dx, 0), var(--dy, 0), 0) scale(1.14);
+  filter: blur(5px) brightness(0.56);
+}
+.closeup--focus .closeup__spots,
+.closeup--focus .closeup__bar,
+.closeup--focus .closeup__chips,
+.closeup__spots, .closeup__bar, .closeup__chips { transition: opacity 0.35s ease; }
+
+/* Hotspots reuse the yard's ember, pinned in plate space. */
+.closeup__spots { position: absolute; inset: 0; pointer-events: none; }
+.closeup-spot { transform: none; will-change: auto; }
+.closeup-spot .compound-pin__ring, .closeup-spot .compound-pin__tag { animation-delay: calc(1.05s + var(--i, 0) * 0.12s); }
+
+.closeup__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(11, 11, 10, 0.5) 100%);
+}
+/* Film grain: a small noise tile, jittered in steps, faint enough to read as stock rather than texture. */
+.closeup__grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: closeup-grain 0.9s steps(6) infinite;
+}
+@keyframes closeup-grain {
+  0% { translate: 0 0; } 20% { translate: -3% 2%; } 40% { translate: 2% -3%; }
+  60% { translate: -2% -1%; } 80% { translate: 3% 3%; } 100% { translate: 0 0; }
+}
+
+/* HUD */
+.closeup__head {
+  position: absolute;
+  left: clamp(16px, 3.2vw, 56px);
+  top: calc(18px + env(safe-area-inset-top));
+  max-width: min(520px, calc(100vw - 32px));
+  display: grid;
+  gap: 6px;
+  color: #fff;
+  pointer-events: none;
+  text-shadow: 0 1px 10px rgba(11, 11, 10, 0.6);
+  animation: compound-arrive 0.7s ease 0.85s both;
+}
+.closeup__head::before {
+  /* Scrim behind the heading, so it reads on the lit walls. */
+  content: '';
+  position: absolute;
+  left: calc(-1 * clamp(16px, 3.2vw, 56px));
+  top: calc(-18px - env(safe-area-inset-top));
+  width: 100vw;
+  height: calc(100% + 110px);
+  background: linear-gradient(to bottom, rgba(11, 11, 10, 0.72), rgba(11, 11, 10, 0));
+  z-index: -1;
+}
+/* The room's name, set exactly as the yard's MOOKA BOYS HQ wordmark (.compound-mark). */
+.closeup__name {
+  margin: 0;
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-weight: 200;
+  font-size: clamp(22px, 1.7vw, 26px);
+  line-height: 1.25;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+}
+/* .closeup__shop's arrival fade is in fire-line.css, with the sweep. */
+.closeup--focus .closeup__head, .closeup--focus .closeup__shop { opacity: 0.25; transition: opacity 0.35s ease; }
+
+.closeup__chips {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  gap: 10px;
+  animation: compound-arrive 0.7s ease 1s both;
+}
+.closeup__bar { display: none; }
+
+/* Cards set down on the ledger sheet, over the defocused room. */
+.closeup__cards {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: room-in 0.35s ease both;
+}
+.closeup__cards .room-stack { position: relative; animation: artifact-sway 7s ease-in-out 1.4s infinite alternate; }
+.closeup__cards .room-stack > * { animation: artifact-settle 0.75s cubic-bezier(0.2, 0.8, 0.25, 1.12) 0.3s both; }
+.closeup__cards .room-stack > *:nth-child(2) { animation-delay: 0.44s; }
+.closeup__cards .room-stack button.room-close { align-self: center; }
+
+.room-stack__pair { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); }
+.room-stack__pair .portrait { width: clamp(180px, 22vw, 280px); flex: none; }
+.room-stack__pair .artifact-card { width: min(480px, calc(100vw - 40px)); }
+
+.spec-grid--single { grid-template-columns: 1fr; }
+.closeup .portrait figcaption { color: rgba(26, 23, 20, 0.66); }
+
+/* Narrow desktop windows crop the plate's sides: the object bar pans to what is out of view. */
+@media (min-width: 768px) and (max-aspect-ratio: 3/2) {
+  .closeup__bar {
+    position: absolute;
+    right: clamp(16px, 3.2vw, 56px);
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .closeup__bar button {
+    background: rgba(11, 11, 10, 0.62); border: var(--hairline); color: #fff; padding: 5px 8px; cursor: pointer;
+    font-size: var(--t-label-sm, 11px) !important;
+  }
+}
+.stage-list--ink { border-top: var(--hairline-ink); }
+.stage-list--ink li { border-bottom: var(--hairline-ink); }
+
+.label-list { margin: 0; border-top: var(--hairline); }
+.label-list > div { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 10px 0; border-bottom: var(--hairline); align-items: baseline; }
+.label-list dt { font-size: var(--t-text); }
+.label-list dd { margin: 0; font-size: var(--t-label-sm, 11px) !important; text-align: right; }
+
+.strata-list { list-style: none; margin: 0; padding: 0; border-top: var(--hairline-ink); }
+.strata-list li { display: grid; grid-template-columns: 70px 1fr; column-gap: 12px; row-gap: 2px; padding: 10px 0; border-bottom: var(--hairline-ink); }
+.strata-list li strong { font-family: var(--font-display), serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.strata-list li span:last-child { grid-column: 2; font-size: var(--t-text); line-height: 1.5; }
+
+button.hairline-link { background: none; cursor: pointer; text-align: left; }
+
+@media (max-width: 767px) {
+  .closeup__name { font-weight: 300; font-size: 14px; letter-spacing: 0.26em; }
+  .closeup__chips { bottom: calc(62px + env(safe-area-inset-bottom)); gap: 8px; width: max-content; max-width: calc(100vw - 24px); }
+  .compound-fonts .closeup__chips .room-close { padding: 0 13px; font-size: 12px; letter-spacing: 0.12em; }
+  .closeup__bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
+    background: var(--obsidian);
+    border-top: var(--hairline);
+    scrollbar-width: none;
+  }
+  .closeup__bar button {
+    flex: none; background: none; border: 0; color: #fff; padding: 6px 7px; cursor: pointer;
+    font-size: var(--t-label-sm, 11px) !important; letter-spacing: 0.1em;
+  }
+  .closeup__cards { align-items: start; overflow-y: auto; padding-top: 16svh; }
+  .room-stack__pair { flex-direction: column; gap: 14px; }
+  .room-stack__pair .portrait { width: 150px; }
+  .room-stack--plate { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closeup__lens, .closeup__ghost, .closeup__grain, .closeup__head, .closeup__shop, .closeup__chips,
+  .closeup__cards, .closeup__cards .room-stack, .closeup__cards .room-stack > *,
+  .closeup--leaving .closeup__lens { animation: none; }
+  .closeup__lens { transition: filter 0.2s ease; }
+  .closeup--focus .closeup__lens { transform: none; }
+}
+
+/* UV fluorescence cycle (Workshop research bench card) */
+.uv-cycle { margin: 12px 0 14px; }
+.uv-cycle__btn { display: block; width: 100%; padding: 0; border: var(--hairline); background: #0B0B0A; cursor: pointer; }
+.uv-cycle__btn img { display: block; width: 100%; height: auto; max-height: 38vh; object-fit: cover; }
+.uv-cycle figcaption { margin-top: 6px; font-size: var(--t-label-sm, 11px); opacity: 0.7; }
+.artifact-card--dark .margin-note { color: rgba(237, 231, 220, 0.86); }
+
+/* The wall monitor in the Workshop plate: the camera feed cycles through the UV photographs. */
+.closeup__screen { position: absolute; overflow: hidden; pointer-events: none; background: #0B0B0A; transform-origin: 50% 50%; }
+.closeup__screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: uv-feed calc(var(--n) * 4.5s) ease-in-out infinite; animation-delay: calc(var(--k) * 4.5s); }
+.closeup__screen img:first-child { opacity: 1; }
+@keyframes uv-feed { 0% { opacity: 0; } 6% { opacity: 1; } 31% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .closeup__screen img { animation: none; } .closeup__screen img:not(:first-child) { display: none; } }
+
+/* ---- HQ · On the turntable: one record per crew member ---------------------------- */
+.spin-list { list-style: none; margin: 0; padding: 0; border-top: var(--hairline-ink); }
+.spin {
+  --sleeve: 112px;
+  display: grid;
+  grid-template-columns: calc(var(--sleeve) * 1.5) 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: var(--hairline-ink);
+}
+.spin__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.spin__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.spin__title { font-family: var(--font-display), serif; font-size: 24px !important; line-height: 1.1 !important; letter-spacing: -0.01em; }
+.spin__title strong { font-weight: 600; }
+.spin__title span { font-style: italic; }
+.spin__title--soon { opacity: 0.45; font-style: italic; }
+.spin__line { font-size: var(--t-text) !important; }
+
+.spin-sleeve-link { display: block; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.spin-sleeve { position: relative; display: block; width: var(--sleeve); height: var(--sleeve); }
+.spin-sleeve__face {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  width: 100%; height: 100%;
+  padding: 10px;
+  background: var(--obsidian); color: #EDE7DC;
+  border: 1px solid rgba(26, 23, 20, 0.6);
+  overflow: hidden;
+}
+.spin-sleeve__face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.spin-sleeve__artist { font-family: var(--font-display), serif; font-size: 22px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+.artifact-card .spin-sleeve__album { font-size: var(--t-label-sm, 11px); letter-spacing: 0.18em; color: rgba(237, 231, 220, 0.7); }
+.spin-sleeve--empty .spin-sleeve__face { background: transparent; color: var(--ink); border: 1px dashed rgba(26, 23, 20, 0.35); justify-content: center; align-items: center; }
+.artifact-card .spin-sleeve--empty .spin-sleeve__album { color: rgba(26, 23, 20, 0.5); }
+
+/* The record slid half out of its sleeve, with the Mooka orange centre label. */
+.spin-disc {
+  position: absolute; z-index: 0;
+  top: 4%; left: 26%;
+  width: 92%; height: 92%;
+  border-radius: 50%;
+  background: #141210;
+  transition: left 0.6s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.spin-disc__grooves {
+  position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 0 9px #141210, inset 0 0 0 10px rgba(255, 255, 255, 0.07), inset 0 0 0 20px #141210, inset 0 0 0 21px rgba(255, 255, 255, 0.06);
+}
+/* A single sheen line, so the turning disc reads as turning. */
+.spin-disc__grooves::after { content: ''; position: absolute; top: 8%; bottom: 50%; left: calc(50% - 0.5px); width: 1px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22)); }
+.spin-disc__label { position: absolute; inset: 35%; border-radius: 50%; background: rgb(242, 146, 72); box-shadow: inset 0 0 0 1px rgba(26, 23, 20, 0.35); }
+.spin-disc__label::before { content: ''; position: absolute; left: 18%; right: 18%; top: 30%; height: 1px; background: rgba(26, 23, 20, 0.45); }
+.spin-disc__label::after { content: ''; position: absolute; inset: 44%; border-radius: 50%; background: #141210; }
+.spin-sleeve-link:hover .spin-disc, .spin-sleeve-link:focus-visible .spin-disc { left: 36%; }
+.spin-sleeve.is-out .spin-disc, .spin-sleeve-link:hover .spin-sleeve.is-out .spin-disc { left: 50%; }
+.spin-sleeve.is-spinning .spin-disc { animation: spin-platter 1.8s linear infinite; } /* 33⅓ rpm */
+@keyframes spin-platter { to { rotate: 360deg; } }
+.spin-sleeve-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+.spin-deck { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.spin-deck__player[hidden] { display: none; }
+.spin-deck__player { min-height: 152px; border: var(--hairline-ink); background: var(--obsidian); }
+.spin-deck__player iframe { display: block; border: 0; }
+.spin-deck__apple { display: block; width: 100%; border: var(--hairline-ink); background: transparent; }
+.spin-deck__switch { padding: 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+.spin-deck__status { font-size: var(--t-label-sm, 11px) !important; }
+.spin-deck__note { font-size: var(--t-small) !important; opacity: 0.8; }
+.spin-deck__note .caps { margin-right: 6px; font-size: var(--t-label-sm, 11px); }
+
+@media (max-width: 520px) {
+  .spin { --sleeve: 88px; gap: 12px; }
+  /* A real record stacks: sleeve and disc on top, its words full width below. */
+  .spin--filled { --sleeve: 120px; grid-template-columns: 1fr; }
+  .spin__title { font-size: 21px !important; }
+  .spin-sleeve__artist { font-size: 17px; }
+  .spin-sleeve__album { font-size: var(--t-label-sm, 11px); letter-spacing: 0.14em; }
+}
+@media (prefers-reduced-motion: reduce) { .spin-disc { transition: none; } .spin-sleeve.is-spinning .spin-disc { animation-duration: 12s; } }
+
+/* The credit on the yard: one quiet line in the corner, desktop only. */
+.compound-credit {
+  position: absolute;
+  left: clamp(16px, 2.4vw, 36px);
+  bottom: clamp(14px, 2.2vh, 26px);
+  z-index: 4;
+  margin: 0;
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-size: var(--t-label-sm, 11px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 227, 213, 0.62);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+}
+.compound-credit a { color: rgba(234, 227, 213, 0.9); text-decoration: none; border-bottom: 1px solid rgba(234, 227, 213, 0.35); }
+.compound-credit a:hover { color: #fff; border-bottom-color: rgb(242, 146, 72); }
+.compound-credit__aff { margin-left: 0.6em; color: rgba(234, 227, 213, 0.45); }
+@media (max-width: 899px) { .compound-credit { display: none; } }
+
+/* Partners card: an affiliate link or code sits on its own line under the name. */
+.label-list dd.label-list__action { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; text-align: left; font-size: inherit !important; }
+.label-list__action .hairline-link { padding: 7px 11px; }
+.artifact-card__note { margin: 0; font-size: var(--t-label); line-height: 1.5; opacity: 0.66; }
+
+/* ---- Sign up free ------------------------------------------------------------------- */
+.signup-card { max-width: min(440px, calc(100vw - 32px)); }
+.room-dialog--signup .room-stack { display: grid; place-items: center; gap: 18px; min-height: 100%; }

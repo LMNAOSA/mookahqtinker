@@ -1,0 +1,203 @@
+/* Stone page. One reading order, phone first: the stone, its name and price, the
+   two facts that matter before buying (size, treatment), the one buy action, the
+   guarantee, then the bench notes and the remaining facts, each shown once.
+   CLAUDE.md above the fold: dual-light video, hand-scale photo, L × W × D mm,
+   treatment status, 30-day guarantee. The peel-back stays opt-in, directly below.
+   #C83E2B only on "Acquire This Stone". No cards, shadows or rounded badges. */
+.pdp { padding-bottom: 0; }
+
+/* ---- Rail ------------------------------------------------------------------ */
+.pdp__rail { flex-wrap: nowrap; align-items: baseline; }
+.pdp__rail .pdp__coords { margin-left: auto; }
+
+.pdp__fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(18px, 2.4vw, 32px) 0 clamp(40px, 5vw, 64px);
+  align-items: start;
+}
+
+/* ---- The stone: one framed view and a strip of the other views ----------- */
+/* The gallery holds still while the ledger column scrolls past it (sticky,
+   never a scroll hijack). */
+.stage { margin: 0; display: grid; gap: 10px; position: sticky; top: 16px; }
+.stage__frame {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  max-height: calc(100svh - 190px);
+  background: #000;
+  overflow: hidden;
+  /* The print from the showroom, pushed in: same paper mat, set straight. */
+  border: 10px solid var(--paper);
+}
+.stage__frame > img, .stage__frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage__empty { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; text-align: center; padding: 16px; }
+.stage__caption { margin: 0; min-height: 1.2em; font-size: var(--os-label-sm) !important; }
+
+.stage__strip { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.stage__strip::-webkit-scrollbar { display: none; }
+.stage__thumb {
+  position: relative; display: block; flex: none;
+  width: 72px; height: 72px; padding: 0;
+  background: #000; border: var(--hairline); cursor: pointer; overflow: hidden;
+}
+.stage__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.72; transition: opacity 0.2s ease; }
+.stage__thumb:hover img, .stage__thumb[aria-pressed='true'] img { opacity: 1; }
+.stage__thumb[aria-pressed='true'] { border-color: var(--paper); }
+.stage__thumb:focus-visible { outline: 1px solid #fff; outline-offset: -4px; }
+.stage__tag {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 3px 4px; background: rgba(11, 11, 10, 0.82);
+  font-size: 11px !important; letter-spacing: 0.06em !important; line-height: 1.2; text-align: center;
+  color: #EDE7DC !important;
+}
+/* Views still to come: quiet empty tiles at the end of the strip. */
+.stage__thumb[data-ready='false'] { background: var(--obsidian); }
+.stage__thumb[data-ready='false'] .stage__tag { inset: 0; display: grid; place-content: center; background: none; color: rgba(237, 231, 220, 0.55) !important; }
+.stage__thumb[data-ready='false'][aria-pressed='true'] .stage__tag { color: #EDE7DC !important; }
+
+/* ---- Arrival ---------------------------------------------------------------
+   The ledger sheet that swept up in the showroom sweeps off the top, the stone
+   settles out of the push-in and the ledger column develops beside it. */
+.pdp__sheet {
+  position: fixed; left: -12vw; right: -12vw; top: 16svh; bottom: -30svh; z-index: 40;
+  pointer-events: none;
+  background:
+    var(--paper-grain) 0 0 / 128px 128px repeat,
+    linear-gradient(90deg, transparent calc(12vw + 63px), rgba(26, 23, 20, 0.14) calc(12vw + 63px) calc(12vw + 64px), transparent calc(12vw + 64px)),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(26, 23, 20, 0.08) 31px 32px),
+    var(--paper);
+  transform: rotate(-2.5deg);
+  animation: sheet-off 0.7s cubic-bezier(0.65, 0, 0.25, 1) 0.08s forwards;
+}
+@keyframes sheet-off { to { transform: translateY(-140svh) rotate(-4deg); } }
+.pdp[data-arrived] .stage__frame { animation: stone-settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards; }
+@keyframes stone-settle { from { scale: 1.06; filter: blur(6px); } }
+.pdp[data-arrived] .pdp__ledger, .pdp[data-arrived] .stage__strip { animation: ledger-develop 0.6s ease-out 0.55s backwards; }
+@keyframes ledger-develop { from { opacity: 0; translate: 0 10px; } }
+
+/* ---- Ledger column ------------------------------------------------------ */
+.pdp__ledger { display: grid; align-content: start; padding-top: 8px; }
+.pdp__kicker { margin: 0 0 12px; }
+.pdp__title { margin: 0; font-weight: 400; font-size: clamp(36px, 3.6vw, 60px); line-height: 1; letter-spacing: -0.02em; color: #fff; }
+.pdp__price {
+  margin: 14px 0 0; display: flex; align-items: baseline; gap: 10px;
+  font-size: clamp(30px, 2.6vw, 40px); font-weight: 400; color: #fff;
+  font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0;
+}
+.pdp__currency { font-size: var(--os-label-sm) !important; }
+
+/* Size and treatment: the two facts a buyer needs before the button. */
+.pdp__essentials {
+  margin: 24px 0 0;
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-top: var(--hairline); border-bottom: var(--hairline);
+}
+.pdp__essentials > div { padding: 14px 0 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.pdp__essentials > div + div { padding-left: 18px; border-left: var(--hairline); }
+.pdp__essentials dt, .pdp__essentials dd { margin: 0; }
+.pdp__essentials dt { font-size: var(--os-label-sm) !important; }
+.pdp__dims { color: #fff !important; font-size: 15px !important; letter-spacing: 0.1em !important; }
+.pdp__plain { font-size: var(--os-text); line-height: 1.4; color: #fff; }
+.pdp__missing { font-size: var(--os-text); line-height: 1.4; color: rgba(237, 231, 220, 0.62); }
+
+.pdp__buy { margin-top: 18px; display: grid; gap: 10px; }
+.pdp__acquire { width: 100%; padding: 17px 18px; font-size: 14px !important; }
+.pdp__unavailable { margin: 0; padding: 15px 12px; border: var(--hairline); text-align: center; }
+.pdp__enquire {
+  display: block; padding: 15px 18px; text-align: center; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.32); color: #fff !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.pdp__enquire:hover { border-color: #fff; background: rgba(255, 255, 255, 0.04); }
+.pdp__enquire:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+.pdp__guarantee { margin: 16px 0 0; font-size: var(--os-small); line-height: 1.5; color: rgba(237, 231, 220, 0.78); }
+.pdp__guarantee strong { font-weight: 600; color: #fff; }
+
+/* Bench notes on ledger paper, then the remaining facts. */
+.pdp__paper { margin-top: 32px; background: var(--paper-grain) 0 0 / 128px 128px repeat, var(--paper); color: var(--ink); padding: clamp(20px, 2.4vw, 32px); }
+.pdp__paper .caps { color: rgba(26, 23, 20, 0.6) !important; margin: 0 0 12px; }
+.pdp__paper p:not(.caps) { margin: 0 0 10px; font-size: var(--os-text); line-height: 1.6; }
+.pdp__paper p:last-child { margin-bottom: 0; }
+.pdp__specs { margin-top: 28px; }
+.pdp__specs dd.caps { color: #fff !important; }
+.pdp__grade-link { color: #fff !important; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.35); }
+.pdp__grade-link .caps { color: #fff !important; }
+.pdp__grade-link:hover { border-bottom-color: #fff; }
+.pdp__grade-term { font-size: var(--os-small); }
+
+/* ---- Peel-back ------------------------------------------------------------- */
+.peel { border-top: var(--hairline); border-bottom: var(--hairline); }
+.peel__open {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 24px;
+  padding: 26px 0; background: none; border: 0; color: #fff; text-align: left; cursor: pointer;
+}
+.peel__invite { font-size: clamp(24px, 2.6vw, 38px); font-weight: 400; line-height: 1.1; }
+.peel__open:hover .peel__invite { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.peel__open:focus-visible, .peel button:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+.peel__arrow { font-size: 16px !important; }
+
+.peel__body { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); padding: 32px 0 40px; }
+.peel__column { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; align-content: start; }
+.peel__layer {
+  display: flex; align-items: flex-start; width: 100%;
+  height: 72px; padding: 8px 10px;
+  border: 0; cursor: pointer; text-align: left;
+  transition: height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease;
+}
+.peel__layer .caps { color: rgba(255, 255, 255, 0.85); mix-blend-mode: difference; }
+.peel__layer[data-peeled='true'] { height: 10px; opacity: 0.55; padding: 0 10px; overflow: hidden; }
+.peel__layer[data-peeled='true'] .caps { display: none; }
+.peel__layer[aria-current='step'] { height: 168px; outline: 1px solid #fff; outline-offset: -1px; }
+
+.peel__text { max-width: 56ch; }
+.peel__text h2 { margin: 10px 0 14px; font-size: clamp(32px, 3.4vw, 52px); font-weight: 400; line-height: 1; color: #fff; }
+.peel__text > p:not(.caps) { margin: 0; font-size: 18px; line-height: 1.6; }
+.peel__origin { margin: 22px 0 0; border-top: var(--hairline); }
+.peel__origin div { display: grid; grid-template-columns: 128px 1fr; gap: 16px; padding: 9px 0; border-bottom: var(--hairline); }
+.peel__origin dt, .peel__origin dd { margin: 0; }
+.peel__nav { display: flex; gap: 24px; margin-top: 28px; }
+.peel__nav button { background: none; border: 0; padding: 0 0 3px; cursor: pointer; color: #fff !important; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
+.peel__nav button:disabled { opacity: 0.3; cursor: default; }
+
+/* The grading reference closes the page. */
+.pdp .grading { border-bottom: 0; padding-bottom: 96px; }
+
+@media (max-width: 900px) {
+  .pdp__long, .pdp__coords { display: none; }
+  /* iPhone: size, treatment, guarantee and the buy action all inside the first screen. */
+  .pdp__rail { justify-content: space-between; padding: 12px 0; }
+  .pdp__fold { grid-template-columns: 1fr; gap: 16px; padding-top: 12px; }
+  .stage { position: static; gap: 8px; }
+  .stage__frame { aspect-ratio: 3 / 2; max-height: none; border-width: 7px; }
+  .stage__caption { display: none; }
+  .stage__strip { gap: 6px; }
+  .stage__thumb { width: 54px; height: 54px; }
+  .stage__tag { font-size: 10px !important; letter-spacing: 0.02em !important; }
+  .stage__thumb[data-ready='false'] .stage__tag { padding: 0; font-size: 9.5px !important; letter-spacing: 0 !important; white-space: nowrap; }
+  .pdp__ledger { padding-top: 0; }
+  .pdp__kicker { display: none; }
+  .pdp__title { font-size: 31px; }
+  .pdp__price { margin-top: 6px; font-size: 27px; }
+  .pdp__essentials { margin-top: 14px; }
+  .pdp__essentials > div { padding: 10px 0 11px; gap: 5px; }
+  .pdp__essentials > div + div { padding-left: 14px; }
+  .pdp__plain, .pdp__missing { font-size: var(--os-small); }
+  .pdp__guarantee { margin-top: 10px; font-size: 14px; }
+  .pdp__buy { margin-top: 12px; gap: 8px; }
+  .pdp__acquire, .pdp__unavailable, .pdp__enquire { padding-top: 15px; padding-bottom: 15px; }
+  .pdp__unavailable { font-size: var(--os-label-sm) !important; letter-spacing: 0.1em !important; }
+  .pdp__paper { margin-top: 26px; }
+  .pdp__specs div { padding: 8px 0; grid-template-columns: 96px 1fr; }
+  .peel__open { grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .peel__open > .caps:first-child { grid-column: 1 / -1; }
+  .peel__body { grid-template-columns: 88px minmax(0, 1fr); gap: 18px; }
+  .peel__layer[aria-current='step'] { height: 128px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peel__layer, .stage__thumb img, .pdp__enquire { transition: none; }
+  .pdp__sheet { display: none; }
+  .pdp[data-arrived] .stage__frame, .pdp[data-arrived] .pdp__ledger, .pdp[data-arrived] .stage__strip { animation: none; }
+}

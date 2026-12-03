@@ -1,0 +1,179 @@
+/* The showroom below the dugout. A dark, quiet room: each stone is a print on
+   archival paper, set down by hand on the obsidian at its own tilt. Opening a
+   stone uses the yard's grammar: push in, defocus the room, sweep a ledger
+   sheet up, hand over to the stone page. #C83E2B only on "Acquire This Stone". */
+
+/* ---- Shared with the stone page ------------------------------------------- */
+.register, .showroom {
+  min-height: 100svh;
+  background: var(--obsidian);
+  color: #EDE7DC;
+  padding: 0 clamp(16px, 3.2vw, 56px) 96px;
+}
+.register a, .showroom a { color: inherit; }
+.register .caps, .showroom .caps { color: rgba(237, 231, 220, 0.6); }
+
+.register__rail {
+  position: relative;
+  display: flex; gap: 28px; flex-wrap: wrap;
+  padding: 18px 0;
+  border-bottom: var(--hairline);
+}
+.register__rail > a { color: #fff !important; text-decoration: none; }
+.register__rail > a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.register__rail span:last-child { margin-left: auto; }
+
+.entry__specs { margin: 0; border-top: var(--hairline); }
+.entry__specs div { display: grid; grid-template-columns: 128px 1fr; gap: 16px; padding: 9px 0; border-bottom: var(--hairline); align-items: baseline; }
+.entry__specs dt { margin: 0; }
+.entry__specs dd { margin: 0; color: #EDE7DC !important; }
+.entry__plain { font-size: var(--os-small); line-height: 1.45; }
+
+.acquire {
+  padding: 14px 18px;
+  border: 0;
+  background: var(--action);
+  color: #fff !important;
+  cursor: pointer;
+}
+.acquire:disabled { opacity: 0.7; cursor: progress; }
+.acquire__error { margin: 0; font-size: 14px; color: #EDE7DC; }
+.acquire:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* ---- Arrival ---------------------------------------------------------------- */
+/* The shaft hands over on obsidian; the threshold (threshold.css) develops out of
+   it, lamp first. The rail just fades up with it. */
+.showroom { position: relative; overflow-x: clip; }
+.showroom__head { scroll-margin-top: 0; outline: none; }
+
+/* One dim pool of light over the table, nothing more. */
+.showroom__light {
+  position: fixed; inset: 0 0 auto; height: 90svh; pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 0%, rgba(234, 227, 213, 0.07), rgba(234, 227, 213, 0) 70%);
+}
+
+.showroom__head { position: relative; }
+.showroom__kicker { margin: clamp(48px, 7vw, 96px) 0 14px; }
+.showroom__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(52px, 8.4vw, 128px);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.showroom__terms { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 22px 0 0; }
+.showroom__terms span { color: #EDE7DC !important; }
+.showroom__terms span + span::before { content: '·'; margin-right: 28px; color: rgba(237, 231, 220, 0.4); }
+
+/* ---- Sorter: the choices made in the case, one quiet rail ------------------ */
+.sorter {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px clamp(20px, 3vw, 48px);
+  margin-top: clamp(36px, 5vw, 64px);
+  padding: 14px 0;
+  border-top: var(--hairline);
+  border-bottom: var(--hairline);
+}
+.sorter__status { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
+.sorter__pick { color: #EDE7DC !important; }
+.sorter__actions { display: flex; gap: 22px; margin: 0; }
+.sorter__clear { background: none; border: 0; padding: 0; cursor: pointer; color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
+.sorter button:focus-visible, .artifact a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+
+.showroom__notice { position: relative; margin: 20px 0 0; }
+
+/* ---- The table ------------------------------------------------------------- */
+.table {
+  position: relative;
+  list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(56px, 7vw, 120px) clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+.artifact { margin-top: var(--drop); min-width: 0; }
+
+.artifact__print {
+  position: relative;
+  display: block;
+  padding: 12px 12px 0;
+  background: var(--paper-grain) 0 0 / 128px 128px repeat, var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  transform: translate(0, 0) scale(1) rotate(var(--tilt));
+  transform-origin: 50% 50%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: artifact-set 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.35s + var(--i) * 0.09s);
+}
+@keyframes artifact-set { from { opacity: 0; translate: 0 26px; scale: 1.03; } }
+.artifact:hover .artifact__print { transform: translate(0, -6px) scale(1.01) rotate(calc(var(--tilt) * 0.35)); }
+
+.artifact__plate { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #000; }
+.artifact__plate img, .artifact__plate video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.artifact__plate video { opacity: 0; transition: opacity 0.3s ease; }
+.artifact:hover .artifact__plate video { opacity: 1; }
+.artifact__empty { position: absolute; inset: 0; display: grid; place-items: center; }
+.artifact__caption { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0 10px; }
+.artifact__caption .caps { color: rgba(26, 23, 20, 0.72) !important; }
+
+.artifact__label { margin-top: 22px; animation: label-arrive 0.7s ease-out backwards; animation-delay: calc(0.6s + var(--i) * 0.09s); }
+@keyframes label-arrive { from { opacity: 0; } }
+.artifact__title { margin: 0 0 8px; font-weight: 400; font-size: clamp(24px, 2vw, 32px); line-height: 1.05; letter-spacing: -0.01em; }
+.artifact__title a { color: #fff; text-decoration: none; }
+.artifact__title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.artifact__line { margin: 0 0 8px; }
+.artifact__plain { margin: 0; font-size: var(--os-small); line-height: 1.45; color: rgba(237, 231, 220, 0.88); }
+.artifact__origin { color: rgba(237, 231, 220, 0.6); }
+.artifact__trade { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 16px; padding-top: 12px; border-top: var(--hairline); }
+.artifact__price { font-size: clamp(24px, 1.9vw, 30px); color: #fff; font-variant-numeric: tabular-nums lining-nums; }
+.artifact__view { color: #fff !important; text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
+.artifact__view:hover { border-bottom-color: #fff; }
+
+/* ---- Opening a stone ------------------------------------------------------- */
+.showroom > :not(.table):not(.showroom__sheet),
+.artifact { transition: filter 0.5s ease, opacity 0.5s ease; }
+.showroom[data-opening] > :not(.table):not(.showroom__sheet),
+.showroom[data-opening] .artifact:not([data-opening]) { filter: blur(8px); opacity: 0.3; }
+.showroom[data-opening] .artifact[data-opening] .artifact__label { opacity: 0; transition: opacity 0.25s ease; }
+.artifact[data-opening] .artifact__print {
+  z-index: 30;
+  transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--zoom, 1.4)) rotate(0deg);
+  transition: transform 0.72s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+/* The ledger sheet sweeps up behind the stone on a tilt, as in the yard. */
+.showroom__sheet {
+  position: fixed; left: -12vw; right: -12vw; top: 16svh; bottom: -30svh; z-index: 20;
+  pointer-events: none;
+  background:
+    var(--paper-grain) 0 0 / 128px 128px repeat,
+    linear-gradient(90deg, transparent calc(12vw + 63px), rgba(26, 23, 20, 0.14) calc(12vw + 63px) calc(12vw + 64px), transparent calc(12vw + 64px)),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(26, 23, 20, 0.08) 31px 32px),
+    var(--paper);
+  visibility: hidden;
+  transform: translateY(115svh) rotate(-2.5deg);
+  transition: transform 0.62s cubic-bezier(0.65, 0, 0.25, 1) 0.12s, visibility 0s 0.74s;
+}
+.showroom[data-opening] .showroom__sheet { visibility: visible; transform: translateY(0) rotate(-2.5deg); transition-delay: 0.12s, 0s; }
+
+/* ---- Smaller rooms ---------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .artifact { margin-top: calc(var(--drop) * 0.6); }
+}
+@media (max-width: 640px) {
+  .register__rail span:nth-child(2) { display: none; }
+  .showroom__kicker { margin-top: 40px; }
+  .showroom__terms { display: grid; gap: 4px; }
+  .showroom__terms span + span::before { display: none; }
+  .sorter { gap: 12px; }
+  .table { grid-template-columns: 1fr; gap: 56px; }
+  .artifact { margin-top: 0; width: 84%; }
+  .artifact:nth-child(even) { justify-self: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact__print, .artifact__label { animation: none; }
+  .artifact__print, .artifact__plate video, .showroom__sheet, .artifact { transition: none; }
+}

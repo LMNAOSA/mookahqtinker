@@ -1,0 +1,94 @@
+/* CLAUDE.md tokens and type, shared by /compound and /stones. */
+.compound-fonts {
+  --obsidian: #0B0B0A;
+  --paper: #EAE3D5;
+  --ink: #1A1714;
+  --hairline: 1px solid rgba(255, 255, 255, 0.12);
+  --hairline-ink: 1px solid rgba(26, 23, 20, 0.22);
+  --action: #C83E2B;
+  /* Type scale for the yard, rooms, cards, HQ screen and dock. Four sizes cover
+     every non-display line; nothing on the site is set below 11px.
+       --t-text 15px     running text on cards and panels
+       --t-small 13px    secondary text, captions, notes
+       --t-label 12px    caps labels (the .caps default)
+       --t-label-sm 11px small caps: chips, tags, telemetry (the floor)
+     Display sizes stay per surface (Cormorant, clamp()ed). The Opal purchasing
+     experience has its own serif scale below (--os-*). */
+  --t-text: 15px;
+  --t-small: 13px;
+  --t-label: 12px;
+  --t-label-sm: 11px;
+  /* Paper: one real raster grain (public/textures/paper-grain.webp, 22 KB, 256px image drawn at 128px for retina
+     tile, ink-coloured fibre and tooth on transparency) laid over every
+     #EAE3D5 surface: cards, the ledger sheet, prints, bench notes. */
+  --paper-grain: url('/textures/paper-grain.webp');
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* Labels: wide-tracked uppercase in the label face (lib/fonts.ts). Small text stays at
+   Regular so it holds up over the bright sky and on phones; ExtraLight is kept for
+   22px and up on dark or scrimmed ground (.caps-xl). */
+.compound-fonts .caps {
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: var(--t-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The Opal purchasing experience: serif only ----------------------------
+   Lee, 2026-11-30: no sans serif from the showroom hall to the buy button
+   (/stones and every stone page). Cormorant Garamond carries all three voices:
+     display  400, the large names, prices and grades (unchanged)
+     text     500, running text; Cormorant runs small, so it sits ~2px above
+              the old sans sizes: --os-text 17px, --os-small 15px
+     label    600 caps, tracked 0.14em, lining tabular figures: --os-label 13px,
+              --os-label-sm 12px (the floor; nothing smaller on these pages)
+   Figures are lining everywhere so prices, mm and carats line up. */
+.opal-serif {
+  --font-body: var(--font-display);
+  --font-label: var(--font-display);
+  --os-text: 17px;
+  --os-small: 15px;
+  --os-label: 13px;
+  --os-label-sm: 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+.opal-serif .caps {
+  font-weight: 600;
+  font-size: var(--os-label);
+  letter-spacing: 0.14em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.compound-fonts .caps-xl {
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-weight: 200;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.compound-fonts .display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.compound-fonts .margin-note {
+  font-family: var(--font-hand), cursive;
+  font-size: 18px;
+  font-style: normal;
+  color: rgba(26, 23, 20, 0.78);
+  transform: rotate(-1.5deg);
+  display: inline-block;
+}
+
+.compound-fonts .sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+

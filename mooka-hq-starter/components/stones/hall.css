@@ -1,0 +1,340 @@
+/* The Opal Showroom hall at the top of /stones: the early site's underground
+   gallery, full bleed. The plate covers the hall at its own aspect (like the
+   room close-ups), so the trays stay pinned to the glass case on any screen.
+   One landscape plate, one portrait plate for tall phones. */
+
+.hall {
+  --gutter: clamp(16px, 3.2vw, 56px);
+  --ar: 1.7915;
+  --case-top: 52%;
+  --case-h: 22%;
+  --track-y: 20.5%;
+  --label-y: 69.5%;
+  --lamp: 255, 206, 148;
+  /* The orange of the lit M: the showroom's one accent, used to mark a choice. */
+  --glow: 242, 146, 72;
+  --panel-w: min(440px, 40vw);
+  position: relative;
+  height: 100svh;
+  min-height: 480px;
+  margin: 0 calc(-1 * var(--gutter));
+  overflow: clip;
+  isolation: isolate;
+  container-type: size;
+  background: var(--obsidian);
+}
+@media (max-aspect-ratio: 4/5) {
+  .hall { --ar: 0.5581; --case-top: 51%; --case-h: 14%; --track-y: 36.4%; --label-y: 61.5%; }
+}
+
+.hall__plate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--ar)));
+  height: max(100cqh, calc(100cqw / var(--ar)));
+  translate: -50% -50%;
+  transition: translate 0.8s cubic-bezier(0.3, 0, 0.2, 1), scale 0.8s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.hall__img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+
+/* The lights come up as the shaft hands over on black. */
+.hall__dark {
+  position: absolute;
+  inset: 0;
+  background: var(--obsidian);
+  opacity: 0;
+  pointer-events: none;
+  animation: hall-lights 1.8s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes hall-lights { from { opacity: 0.94; } }
+
+/* ---- The five trays -------------------------------------------------------- */
+.hall__trays { position: absolute; inset: 0; pointer-events: none; }
+.hall__slot {
+  --x: var(--lx); --y: var(--ly); --w: var(--lw); --h: var(--lh); --hit: var(--lhit); --sx: var(--lsx);
+  position: absolute;
+  inset: 0;
+}
+@media (max-aspect-ratio: 4/5) {
+  .hall__slot { --x: var(--px); --y: var(--py); --w: var(--pw); --h: var(--ph); --hit: var(--phit); --sx: var(--psx); }
+}
+
+.hall__tray {
+  position: absolute;
+  left: calc(var(--x) - var(--hit) / 2);
+  top: var(--case-top);
+  width: var(--hit);
+  height: var(--case-h);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hall__tray:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
+
+/* The track light above the tray throws a cone down onto it. */
+.hall__beam {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(var(--sx) - 0.3%) var(--track-y),
+    calc(var(--sx) + 0.3%) var(--track-y),
+    calc(var(--x) + var(--w) * 0.62) var(--y),
+    calc(var(--x) - var(--w) * 0.62) var(--y)
+  );
+  background: linear-gradient(to bottom, rgba(var(--lamp), 0.02) var(--track-y), rgba(var(--lamp), 0.2) var(--y));
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+/* And a pool of light on the tray's velvet. */
+.hall__pool {
+  position: absolute;
+  left: calc(var(--x) - var(--w) * 0.9);
+  top: calc(var(--y) - var(--h) * 1.3);
+  width: calc(var(--w) * 1.8);
+  height: calc(var(--h) * 2.6);
+  background: radial-gradient(closest-side, rgba(var(--lamp), 0.55), rgba(var(--lamp), 0.16) 55%, rgba(var(--lamp), 0));
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  /* Once on arrival the trays light in turn, left to right, so the case reads as something to open. */
+  animation: hall-sweep 1.3s ease-in-out calc(1.9s + var(--i) * 0.16s) both;
+}
+@keyframes hall-sweep { 0%, 100% { opacity: 0; } 45% { opacity: 0.85; } }
+
+.hall__label {
+  position: absolute;
+  /* On the dark stone of the counter, under its tray. */
+  left: var(--x);
+  top: var(--label-y);
+  translate: -50% 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, translate 0.3s ease;
+}
+.hall .hall__label.caps { color: #fff; text-shadow: 0 1px 10px rgba(11, 11, 10, 0.85); }
+
+.hall__tray:focus-visible ~ .hall__beam,
+.hall__tray:focus-visible ~ .hall__pool { opacity: 1; animation: none; }
+.hall__tray:focus-visible ~ .hall__label { opacity: 1; translate: -50% 0; }
+@media (hover: hover) {
+  .hall__tray:hover ~ .hall__beam,
+  .hall__tray:hover ~ .hall__pool { opacity: 1; animation: none; }
+  .hall__tray:hover ~ .hall__label { opacity: 1; translate: -50% 0; }
+}
+
+/* ---- Edges, heading and chips ---------------------------------------------- */
+.hall__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(11, 11, 10, 0.62), rgba(11, 11, 10, 0) 16%),
+    linear-gradient(to top, var(--obsidian), rgba(11, 11, 10, 0) 18%);
+}
+
+.hall__hud {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: calc(18px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  animation: hall-arrive 0.8s ease 0.9s both;
+}
+/* The yard's wordmark grammar (.compound-mark: wide-tracked caps), set in the
+   showroom's serif, since the purchasing experience carries no sans serif. */
+.hall__title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(24px, 1.9vw, 30px);
+  line-height: 1.2;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(11, 11, 10, 0.6);
+}
+
+.hall .hall__chip.caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: var(--hairline);
+  background: rgba(11, 11, 10, 0.72);
+  color: #fff;
+  font-size: var(--os-label);
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  flex: none;
+}
+.hall .hall__chip span { font-size: 14px; letter-spacing: 0; }
+.hall button.hall__chip { cursor: pointer; }
+.hall .hall__chip:hover { border-color: rgba(255, 255, 255, 0.6); }
+.hall .hall__chip:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+.hall__enter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  animation: hall-arrive 0.8s ease 1.2s both;
+}
+@keyframes hall-arrive { from { opacity: 0; } }
+
+@media (max-width: 767px) {
+  .hall__hud { top: calc(14px + env(safe-area-inset-top)); }
+  /* The wordmark's phone setting: a little heavier when it is small. */
+  .hall__title { font-weight: 500; font-size: 15px; letter-spacing: 0.2em; }
+  .hall .hall__chip.caps { font-size: var(--os-label-sm); letter-spacing: 0.1em; }
+  .hall .hall__chip.caps { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall__dark, .hall__pool, .hall__hud, .hall__enter, .case { animation: none; }
+  .hall__plate, .hall__dim { transition: none; }
+  .hall__beam, .hall__pool, .hall__label { transition: none; }
+}
+
+/* ---- Looking into the case ------------------------------------------------- */
+/* The room steps back to the left (up, on a phone) and dims a little; the chosen
+   tray keeps its light on; the case opens beside it. */
+.hall__dim { position: absolute; inset: 0; background: var(--obsidian); opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+.hall[data-open] .hall__dim { opacity: 0.32; }
+.hall[data-open] .hall__plate { translate: calc(-50% - var(--panel-w) / 2) -50%; scale: 1.06; }
+.hall__slot[data-on] .hall__beam, .hall__slot[data-on] .hall__pool { opacity: 1; animation: none; }
+.hall__slot[data-on] .hall__label { opacity: 1; translate: -50% 0; }
+
+.case {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  top: calc(84px + env(safe-area-inset-top));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 22px 0;
+  overflow-y: auto;
+  background: rgba(11, 11, 10, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: var(--hairline);
+  color: #EDE7DC;
+  animation: case-in 0.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes case-in { from { opacity: 0; translate: 28px 0; } }
+
+.case__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.case__head h2 { margin: 0; outline: none; }
+.hall .case__head h2.caps { color: #fff; }
+.case__close { width: 44px; height: 44px; flex: none; background: none; border: var(--hairline); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.case__close:hover { border-color: rgba(255, 255, 255, 0.6); }
+
+.case__count { display: flex; align-items: baseline; gap: 12px; margin: -6px 0 0; }
+.case__count .display { font-size: 46px; color: #fff; font-variant-numeric: tabular-nums; }
+
+.case__set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.case__set legend { padding: 0; margin: 0 0 10px; }
+.case__set legend span { margin-left: 10px; letter-spacing: 0.12em; opacity: 0.7; text-transform: none; }
+
+/* Opal type: the five trays as a list you can read. */
+.case__types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.case__type {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; background: none; border: var(--hairline); color: #EDE7DC; text-align: left; cursor: pointer;
+}
+.case__type .display { font-size: 18px; line-height: 1.1; }
+.case__type .caps { font-size: var(--os-label-sm); }
+.case__type:hover { border-color: rgba(255, 255, 255, 0.4); }
+
+/* Body tone: one continuous N1–N9 strip. */
+.case__tones { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.case__tone { display: grid; gap: 7px; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.case__swatch { display: block; width: 100%; height: 30px; border-top: var(--hairline); border-bottom: var(--hairline); }
+.case__tone:first-child .case__swatch { border-left: var(--hairline); }
+.case__tone:last-child .case__swatch { border-right: var(--hairline); }
+.hall .case__tone .caps { font-size: var(--os-label-sm); letter-spacing: 0.04em; }
+
+/* Brightness: five bars rising from subdued to vivid; the chosen one glows. */
+.case__bright { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.case__b { display: grid; gap: 7px; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.case__bar {
+  display: block; width: 100%;
+  height: calc(14px + var(--step) * 7px);
+  border: 1px solid rgba(var(--glow), 0.35);
+  background: rgba(var(--glow), calc(0.05 + var(--step) * 0.05));
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.hall .case__b .caps { font-size: var(--os-label-sm); letter-spacing: 0.04em; }
+.case__term { margin: 10px 0 0; min-height: 2.9em; font-size: var(--os-small); line-height: 1.45; color: rgba(237, 231, 220, 0.78); }
+
+/* Colour: what shows in the play-of-colour. */
+.case__colours { display: flex; flex-wrap: wrap; gap: 6px; }
+.case__colour { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; background: none; border: var(--hairline); color: #EDE7DC; font: inherit; font-size: var(--os-small); cursor: pointer; }
+.case__colour:hover { border-color: rgba(255, 255, 255, 0.4); }
+.case__dot { width: 10px; height: 10px; flex: none; }
+
+/* A choice is marked in the M's orange, never in the action red. */
+.case__type[aria-pressed='true'], .case__colour[aria-pressed='true'] {
+  color: #fff; border-color: rgb(var(--glow)); background: rgba(var(--glow), 0.1);
+  box-shadow: 0 0 14px rgba(var(--glow), 0.28);
+}
+.case__tone[aria-pressed='true'] .case__swatch { outline: 1px solid rgb(var(--glow)); outline-offset: 2px; box-shadow: 0 0 14px rgba(var(--glow), 0.6); }
+.case__b[aria-pressed='true'] .case__bar { background: rgb(var(--glow)); border-color: rgb(var(--glow)); box-shadow: 0 0 16px rgba(var(--glow), 0.75), 0 0 3px rgb(var(--glow)); }
+.hall .case__tone[aria-pressed='true'] .caps, .hall .case__b[aria-pressed='true'] .caps { color: #fff; }
+.case [data-empty] { opacity: 0.42; }
+
+/* The stones that match, in place. */
+.case__results { margin-top: -8px; border-top: var(--hairline); }
+.hall .case__more { display: inline-block; margin-top: 10px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.case__results ol { list-style: none; margin: 0; padding: 0; }
+.case__results li { border-bottom: var(--hairline); }
+.case__stone { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; text-decoration: none; }
+.case__thumb { width: 56px; height: 56px; overflow: hidden; background: #161614; }
+.case__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.case__meta { display: grid; gap: 4px; min-width: 0; }
+.case__name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case__price { font-size: 18px; font-variant-numeric: lining-nums tabular-nums; }
+.case__stone:hover .case__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.case__empty { margin: 10px 0; font-size: var(--os-small); line-height: 1.5; color: rgba(237, 231, 220, 0.82); }
+
+.case__foot {
+  position: sticky; bottom: 0; margin-top: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 0 18px;
+  background: linear-gradient(to top, rgba(11, 11, 10, 0.97) 72%, rgba(11, 11, 10, 0));
+}
+.case__clear, .hall .case__table {
+  background: none; border: 0; padding: 0; color: #fff !important; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.case__clear:disabled { opacity: 0.35; cursor: default; }
+.case button:focus-visible, .case a:focus-visible, .case h2:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+
+/* Tall phones: the room rises and the case comes up from the bottom. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .hall[data-open] .hall__plate { translate: -50% -74%; scale: 1; }
+  .case {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto;
+    max-height: 58%;
+    gap: 16px;
+    padding: 14px 16px 0;
+    border: 0; border-top: var(--hairline);
+    animation-name: case-up;
+  }
+  .case__count .display { font-size: 38px; }
+  .case__type { padding: 9px 10px; }
+  .case__type .display { font-size: 16px; }
+  .case__foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+@keyframes case-up { from { opacity: 0; translate: 0 48px; } }

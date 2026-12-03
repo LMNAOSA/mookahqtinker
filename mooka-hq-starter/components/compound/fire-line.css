@@ -1,0 +1,131 @@
+/* The Fire line (Lee, 2026-11-30): SHOP OPAL as a paper plate, and the back chips to match.
+   A play-of-colour edge runs round the button, the way light catches the girdle of a cut
+   stone. It sweeps once by itself every 7 s, gathers towards the cursor on a laptop
+   (useFireLine sets --fl-a) and lights fully under a finger or on hover.
+   Pure CSS: no images beyond the existing paper grain. Not red: #C83E2B is kept for
+   Acquire This Stone only. */
+
+@property --fl-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --fl-glow { syntax: '<number>'; inherits: true; initial-value: 0.45; }
+
+/* ---- SHOP OPAL: ledger paper, soft corners, ink lettering --------------------- */
+.compound-shop {
+  --fl-glow: 0.45;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 28px 0 calc(28px + 0.24em);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  -webkit-tap-highlight-color: transparent;
+  /* Fallback for browsers without color-mix(): a plain paper plate with an ink hairline. */
+  border: 1px solid rgba(26, 23, 20, 0.28);
+  background: var(--paper-grain) 0 0 / 128px 128px repeat, var(--paper);
+  /* The plate: a soft dome of light on paper grain, then the colour edge in the 2px border. */
+  border: 2px solid transparent;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -10%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%) padding-box,
+    var(--paper-grain) 0 0 / 128px 128px padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    conic-gradient(from var(--fl-a),
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent),
+      color-mix(in srgb, #3aa8ff calc(var(--fl-glow) * 100%), transparent) 12%,
+      color-mix(in srgb, #9a66ff calc(var(--fl-glow) * 100%), transparent) 22%,
+      color-mix(in srgb, #9a66ff calc(var(--fl-glow) * 15%), transparent) 34%,
+      color-mix(in srgb, #ff8a2a calc(var(--fl-glow) * 15%), transparent) 52%,
+      color-mix(in srgb, #ff8a2a calc(var(--fl-glow) * 100%), transparent) 64%,
+      color-mix(in srgb, #ffd84a calc(var(--fl-glow) * 100%), transparent) 74%,
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent) 86%,
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent)) border-box,
+    linear-gradient(rgba(26, 23, 20, 0.28), rgba(26, 23, 20, 0.28)) border-box;
+  animation: fire-sweep 7s cubic-bezier(0.45, 0, 0.2, 1) 2s infinite;
+  transition: --fl-glow 0.45s ease, transform 0.09s ease, filter 0.2s ease;
+}
+.compound-shop:hover,
+.compound-shop:focus-visible,
+.compound-shop[data-fl-track] { animation: none; }
+.compound-shop:hover,
+.compound-shop:focus-visible { --fl-glow: 1; filter: brightness(1.04); }
+.compound-shop:active { animation: none; --fl-glow: 1; transform: translateY(1px); filter: brightness(0.95); }
+.compound-shop:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* In the rooms the plate also fades in with the heading. */
+.closeup__shop { animation: compound-arrive 0.7s ease 0.85s both, fire-sweep 7s cubic-bezier(0.45, 0, 0.2, 1) 2.5s infinite; }
+.closeup__shop:hover,
+.closeup__shop:active,
+.closeup__shop:focus-visible,
+.closeup__shop[data-fl-track] { animation: compound-arrive 0.7s ease 0.85s both; }
+
+@keyframes fire-sweep {
+  0%, 60% { --fl-a: 0deg; --fl-glow: 0.45; }
+  68% { --fl-glow: 1; }
+  88% { --fl-glow: 1; }
+  100% { --fl-a: 360deg; --fl-glow: 0.45; }
+}
+
+/* ---- Back to the yard (and the other room chips): obsidian, same soft corners ---- */
+.room-close {
+  --fl-glow: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 20px 0 18px;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--obsidian);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--obsidian), var(--obsidian)) padding-box,
+    conic-gradient(from var(--fl-a),
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent),
+      color-mix(in srgb, #3aa8ff calc(var(--fl-glow) * 100%), transparent) 14%,
+      color-mix(in srgb, #3aa8ff 0%, transparent) 32%,
+      color-mix(in srgb, #ff8a2a 0%, transparent) 60%,
+      color-mix(in srgb, #ff8a2a calc(var(--fl-glow) * 100%), transparent) 72%,
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent) 88%,
+      color-mix(in srgb, #33f0b0 calc(var(--fl-glow) * 100%), transparent)) border-box,
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)) border-box;
+  transition: --fl-glow 0.4s ease, transform 0.09s ease;
+}
+/* The serif of the showroom, like SHOP OPAL (beats the label face from .caps). */
+.compound-fonts .room-close {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+}
+.room-close:hover, .room-close:focus-visible { --fl-glow: 0.8; }
+.room-close:active { --fl-glow: 0.8; transform: translateY(1px); }
+.room-close:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+.room-close > span[aria-hidden='true'] { font-size: 15px; letter-spacing: 0; transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.room-close:hover > span[aria-hidden='true'] { translate: -4px 0; }
+
+@media (max-width: 767px) {
+  .compound-shop { min-height: 44px; padding: 0 18px 0 calc(18px + 0.2em); font-size: 14px; letter-spacing: 0.2em; border-radius: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compound-shop { animation: none; transition: none; }
+  .closeup__shop, .closeup__shop:hover, .closeup__shop:active, .closeup__shop:focus-visible, .closeup__shop[data-fl-track] { animation: none; }
+  .room-close, .room-close > span[aria-hidden='true'] { transition: none; }
+}

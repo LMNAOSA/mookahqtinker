@@ -1,0 +1,263 @@
+/* The yard's living layer (CompoundLife.tsx). Everything here is SVG and CSS: no images.
+   Type follows the HUD: label face, uppercase, tracked, Regular at small sizes. */
+
+/* The site-wide `svg` rule (globals.css) sizes every svg to its box and strokes it white: undo that here. */
+.yard-ground svg, .yard-flies svg { width: auto; height: auto; fill: currentColor; stroke: none; stroke-width: 1; }
+
+/* ---- Ground: rides the photograph, under the pins ---------------------------------- */
+
+.yard-ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+/* A room opening defocuses the yard in the shader; the overlays step back with it. */
+.compound-engine__stage--focus .yard-ground,
+.compound-engine__stage--push .yard-ground { opacity: 0; }
+
+/* Emus: photographic sprite sheets (181 × 160 frames, feet at 79.5, 159). JS sets the frame,
+   translate and scale; the wrapper's origin sits on the feet so the bird stands on its track. */
+.emu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 181px;
+  height: 160px;
+  margin: -159px 0 0 -79.5px;
+  transform-origin: 79.5px 159px;
+  will-change: transform;
+}
+.emu__sprite, .emu__light {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+/* Shot in flat daylight; graded toward the yard plate's low, hazy golden sun: warmer,
+   softer, a touch darker overall. */
+.emu__sprite { filter: sepia(0.6) saturate(1.35) hue-rotate(-10deg) brightness(0.88) contrast(0.9); }
+/* Directional light, masked to the bird by the same sprite frame: the sun sits low on
+   camera-left, so the side toward it warms and the far side and legs fall into shade.
+   Facing west the element is mirrored, so the gradient flips to stay in world space. */
+.emu__light {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mix-blend-mode: overlay;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 55%, rgba(26, 12, 4, 0.55) 100%),
+    linear-gradient(to right, rgba(255, 178, 102, 0.95) 0%, rgba(255, 168, 96, 0.45) 30%, rgba(80, 40, 14, 0) 55%, rgba(30, 14, 6, 0.7) 100%);
+}
+.emu[data-dir='-1'] .emu__light {
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 55%, rgba(26, 12, 4, 0.55) 100%),
+    linear-gradient(to left, rgba(255, 178, 102, 0.95) 0%, rgba(255, 168, 96, 0.45) 30%, rgba(80, 40, 14, 0) 55%, rgba(30, 14, 6, 0.7) 100%);
+}
+/* Contact shadow: long and soft, thrown east, away from the low western sun. */
+.emu__shadow {
+  position: absolute;
+  left: 52px;
+  top: 151px;
+  width: 190px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(52, 26, 12, 0.46), rgba(52, 26, 12, 0.18) 60%, rgba(52, 26, 12, 0));
+}
+.emu[data-dir='-1'] .emu__shadow { left: -60px; }
+
+/* Galahs: a loose flock crossing the sky, grey wings and backs, rose-pink heads and breasts. */
+.galahs {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  animation: galah-cross 17s linear forwards;
+}
+.galahs[data-dir='-1'] { animation-name: galah-cross-back; }
+@keyframes galah-cross { from { transform: translateX(-12vw); } to { transform: translateX(112vw); } }
+@keyframes galah-cross-back { from { transform: translateX(112vw); } to { transform: translateX(-12vw); } }
+.galah {
+  position: absolute;
+  display: block;
+  width: 22px;
+  height: 15px;
+  animation: galah-drift var(--bank, 2s) ease-in-out infinite alternate;
+}
+/* The flock faces the way it flies; each bird rolls now and then, flashing its pink breast. */
+.yard-ground .galah__svg {
+  display: block;
+  width: 22px;
+  height: 15px;
+  overflow: visible;
+  scale: var(--face, 1) 1;
+  animation: galah-roll var(--bank, 2s) ease-in-out infinite alternate;
+}
+.galah__wings { fill: #8e949b; transform-box: fill-box; transform-origin: 50% 92%; animation: galah-flap var(--flap, 0.2s) ease-in-out infinite alternate; }
+.galah__tail, .galah__back { fill: #9aa0a6; }
+.galah__breast, .galah__head { fill: #df8a9d; }
+@keyframes galah-flap { from { scale: 1 1; } to { scale: 1 -0.55; } }
+@keyframes galah-roll { 0%, 60% { rotate: 0deg; } 100% { rotate: -9deg; } }
+@keyframes galah-drift { from { translate: 0 0; } to { translate: 9px -7px; } }
+
+/* ---- UV torch: a hand-held 365 nm beam swept across the floor --------------------------
+   The yard drops away outside the spot; inside it the floor takes the torch's faint violet
+   leak (a 365 nm beam itself is nearly invisible). Pieces and night critters sit above both layers. */
+
+.uv-torch { position: absolute; inset: 0; }
+/* Fade in the parts, not the wrapper: an animated wrapper would isolate the pool's screen blend. */
+.uv-torch__dark, .uv-torch__pool { animation: uv-in 0.5s ease both; }
+@keyframes uv-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Sized off the viewport so its scaled-down height still covers the screen; JS moves and flattens it. */
+.uv-torch__dark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600vmax;
+  height: 600vmax;
+  margin: -300vmax 0 0 -300vmax;
+  background: radial-gradient(circle closest-side,
+    rgba(5, 4, 14, 0) 0,
+    rgba(5, 4, 14, 0) calc(var(--r, 100px) * 0.7),
+    rgba(5, 4, 14, 0.5) calc(var(--r, 100px) * 1.25),
+    rgba(5, 4, 14, 0.68) calc(var(--r, 100px) * 2.4),
+    rgba(5, 4, 14, 0.74) 100%);
+  will-change: transform;
+}
+.uv-torch__pool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--r, 100px) * 2);
+  height: calc(var(--r, 100px) * 2);
+  margin: calc(var(--r, 100px) * -1) 0 0 calc(var(--r, 100px) * -1);
+  border-radius: 50%;
+  /* A soft violet spill with the faint ring a cheap torch lens throws. */
+  background:
+    radial-gradient(circle, rgba(150, 110, 255, 0) 60%, rgba(150, 110, 255, 0.1) 66%, rgba(150, 110, 255, 0) 71%),
+    radial-gradient(circle, rgba(124, 92, 255, 0.34) 0%, rgba(110, 80, 245, 0.2) 38%, rgba(96, 70, 235, 0.07) 62%, rgba(96, 70, 235, 0) 72%);
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.uv-specimen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.yard-ground .uv-specimen__stone {
+  position: absolute;
+  width: var(--size, 10px);
+  height: calc(var(--size, 10px) * 0.8);
+  left: calc(var(--size, 10px) * -0.5);
+  top: calc(var(--size, 10px) * -0.4);
+  /* No reaction: only the torch's violet leak picks the piece out, dull and dark. */
+  fill: #5b4f86;
+  opacity: calc(var(--lit, 0) * 0.85);
+}
+.yard-ground .uv-specimen[data-glow='true'] .uv-specimen__stone {
+  fill: var(--tint);
+  opacity: max(calc(var(--lit, 0) * 0.3), var(--glow, 0));
+  filter: drop-shadow(0 0 calc(var(--size, 10px) * 0.25) var(--tint));
+}
+.uv-specimen__halo {
+  position: absolute;
+  width: calc(var(--size, 10px) * 6);
+  height: calc(var(--size, 10px) * 4);
+  margin: calc(var(--size, 10px) * -2) 0 0 calc(var(--size, 10px) * -3);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 60%, transparent) 0%, color-mix(in srgb, var(--tint) 18%, transparent) 45%, transparent 100%);
+  mix-blend-mode: screen;
+  opacity: var(--glow, 0);
+}
+.uv-specimen[data-glow='false'] .uv-specimen__halo { display: none; }
+
+/* Labels: one at a time under the beam; afterglow labels hang on while the glow fades. */
+.uv-tag {
+  position: absolute;
+  left: calc(var(--size, 10px) * 0.6 + 12px);
+  top: 0;
+  transform: translateY(-50%);
+  padding: 4px 7px;
+  white-space: nowrap;
+  background: rgba(11, 11, 10, 0.72);
+  border: var(--hairline);
+  color: #fff;
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: var(--t-label-sm, 11px);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+[data-flip='true'] > .uv-tag { left: auto; right: calc(var(--size, 10px) * 0.6 + 12px); }
+.uv-specimen[data-tag='lit'] .uv-tag--lit,
+.uv-specimen[data-tag='after'] .uv-tag--after,
+.critter[data-tag='lit'] .uv-tag--lit { opacity: 1; }
+
+/* Night critters (gecko, scorpion, centipede, wolf spider): top-down sprites, 100 × 40,
+   centred on the body. Invisible in the dark; they fluoresce where the beam lands. */
+.critter { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; --size: calc(var(--len, 24px) * 0.5); }
+.critter__sprite {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 40px;
+  margin: -20px 0 0 -50px;
+  transform-origin: 50px 20px;
+  transform: scale(0.24, 0.2);
+}
+.yard-ground .critter__svg { display: block; width: 100px; height: 40px; overflow: visible; }
+.critter__dark { opacity: calc(var(--lit, 0) * 0.55); }
+.critter__dark .critter__skin { fill: #2a2438; }
+.critter__dark .critter__legs { stroke: #2a2438; }
+.critter__glow {
+  opacity: var(--lit, 0);
+  filter: drop-shadow(0 0 3px var(--tint)) drop-shadow(0 0 9px color-mix(in srgb, var(--tint) 60%, transparent));
+}
+.critter__glow .critter__wash { fill: color-mix(in srgb, var(--tint) 72%, transparent); }
+.critter__glow .critter__legs { stroke: color-mix(in srgb, var(--tint) 75%, transparent); }
+.critter__marks { fill: #f2ffe6; stroke: #f2ffe6; }
+.critter[data-state='run'] .critter__legs--a { animation: critter-step var(--step, 0.13s) steps(2) infinite alternate; }
+.critter[data-state='run'] .critter__legs--b { animation: critter-step var(--step, 0.13s) steps(2) infinite alternate-reverse; }
+.critter[data-state='run'] .critter__body { animation: critter-wiggle var(--step, 0.13s) ease-in-out infinite alternate; }
+.critter[data-kind='scorpion'] { --step: 0.2s; }
+.critter[data-kind='centipede'] { --step: 0.07s; }
+.critter[data-kind='spider'] { --step: 0.09s; }
+.critter[data-kind='scorpion'] .critter__body, .critter[data-kind='spider'] .critter__body { animation: none; }
+.critter__body { transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes critter-step { from { translate: -2.5px 0; } to { translate: 2.5px 0; } }
+@keyframes critter-wiggle { from { rotate: -4deg; } to { rotate: 4deg; } }
+/* The tag stays upright: it sits on the unscaled wrapper. */
+.critter > .uv-tag { top: calc(var(--len, 24px) * -0.45); }
+
+.compound-engine__stage[data-torch='true'] { cursor: crosshair; }
+
+/* ---- Glass: flies sit on the screen itself, above everything, and never take a click. */
+
+.yard-flies { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  will-change: transform;
+}
+.yard-flies .fly__svg { display: block; width: 24px; height: 24px; overflow: visible; }
+.fly__wings { transform-box: fill-box; transform-origin: 100% 50%; }
+.fly[data-phase='in'] .fly__wings,
+.fly[data-phase='out'] .fly__wings { animation: fly-buzz 0.05s steps(2) infinite; }
+.fly[data-phase='in'] .fly__legs,
+.fly[data-phase='out'] .fly__legs { opacity: 0.4; }
+.fly[data-phase='crawl'] .fly__legs { transform-box: fill-box; transform-origin: 50% 50%; animation: fly-scuttle 0.09s steps(2) infinite; }
+@keyframes fly-buzz { from { opacity: 0.25; scale: 1 1.25; } to { opacity: 0.7; scale: 1 0.7; } }
+@keyframes fly-scuttle { from { rotate: -7deg; } to { rotate: 7deg; } }

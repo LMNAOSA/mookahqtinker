@@ -1,0 +1,27 @@
+@font-face{font-family:'League Gothic';src:url('/assets/league-gothic.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+.home .hq-hero{height:100dvh;min-height:480px;container-type:size}
+/* The photo, hit polygons and lighting share one cover-cropped coordinate plane. */
+.hq-scene{position:absolute;width:max(100cqw,177.613321cqh);height:max(100cqh,56.302083cqw);left:50%;top:0;transform:translateX(-50%)}
+.hq-scene picture,.hq-scene img{display:block;width:100%;height:100%}
+.hq-photo{position:absolute;inset:0}
+.hq-map{position:absolute;inset:0;width:100%;height:100%;fill:transparent;stroke:none;overflow:visible}
+.hq-hotspot{cursor:pointer;pointer-events:all}
+.hq-hotspot:focus{outline:none}
+.hq-hotspot:focus-visible polygon{stroke:#fff8ed;stroke-width:2;vector-effect:non-scaling-stroke}
+.hq-hotspot polygon{fill:transparent;stroke:none}
+.hq-light{position:absolute;inset:0;pointer-events:none;opacity:0;filter:brightness(1.55) saturate(1.1);transition:opacity 320ms ease-in-out}
+.hq-light[data-active="true"]{opacity:.75}
+.hq-hero .hero__title,.hq-hero .hero__location,.hq-hero .weather{pointer-events:none}
+.hq-explore{position:absolute;z-index:20;right:clamp(22px,4.6vw,82px);top:max(20px,env(safe-area-inset-top));color:#fff8ed;font-family:'League Gothic','Arial Narrow',sans-serif;letter-spacing:.075em}
+.hq-explore summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:44px;padding:0 14px;font-size:22px;background:#21150fb3;border:1px solid #f5e8d93b}
+.hq-explore summary::-webkit-details-marker{display:none}
+.hq-explore summary:focus-visible,.hq-explore a:focus-visible{outline:2px solid #fff8ed;outline-offset:4px}
+.hq-explore[open] summary span{transform:rotate(45deg)}
+.hq-explore nav{display:flex;flex-direction:column;padding:10px;background:#17110ff2;min-width:190px;border:1px solid #f5e8d93b;border-top:0}
+.hq-explore a{display:flex;align-items:center;min-height:48px;padding:8px 12px;font-size:24px}
+.hq-explore a:hover{background:#ffffff12}
+.hq-cursor{position:fixed;z-index:30;pointer-events:none;max-width:220px;padding:8px 12px;background:#17110fe8;color:#fff8ed;font:400 25px/1.1 'League Gothic','Arial Narrow',sans-serif;letter-spacing:.045em}
+@media(hover:hover) and (pointer:fine){.hq-hotspot{cursor:none}}
+@media(max-width:900px){.hq-scene{top:50%;transform:translate(-50%,-50%)}}
+@media(max-width:600px){.hq-scene{left:51.5%;transform:translate(-51.5%,-50%)}.hq-explore summary{font-size:20px}.hq-hero .weather{bottom:calc(28px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.hq-light{transition:none}}

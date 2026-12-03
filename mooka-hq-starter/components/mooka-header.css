@@ -1,0 +1,26 @@
+/* The screenshot's narrow, spaced, light header. Circe Rounded Light is
+   preferred once a licensed webfont is supplied; no unlicensed font is bundled. */
+.mooka-header{position:absolute;z-index:40;left:clamp(16px,4.5vw,72px);right:clamp(16px,4.5vw,72px);top:max(22px,env(safe-area-inset-top));height:48px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;color:#fffaf3}
+.mooka-header__icon{display:flex;align-items:center;justify-content:center;width:40px;height:42px;padding:8px;border:0;border-radius:0;background:none;color:inherit;appearance:none;cursor:pointer;filter:none;box-shadow:none}
+.mooka-header__icon svg{display:block;width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mooka-header__icon:hover,.mooka-header__icon:focus-visible{color:#ffc184}
+.mooka-header__brand{min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.8vw,36px);font-family:'Circe Rounded Light','Circe Rounded','Avenir Next', 'Helvetica Neue',Arial,sans-serif;font-size:clamp(13px,1.65vw,20px);font-weight:300;line-height:1;letter-spacing:.3em;text-align:center;white-space:nowrap;text-shadow:0 1px 12px #0005}
+.mooka-header__brand span{display:inline-block;white-space:nowrap;margin-right:-.3em}
+.mooka-header__brand:before,.mooka-header__brand:after{content:'';display:block;flex:1;max-width:clamp(22px,8vw,96px);height:1px;background:#fff9ed9e}
+.mooka-header__panel{position:absolute;z-index:41;top:calc(100% + 12px);left:0;min-width:min(260px,calc(100vw - 32px));padding:15px 19px;background:#190f0de8;border:1px solid #ffffff50;backdrop-filter:blur(8px);box-shadow:0 12px 32px #0005;display:flex;flex-direction:column;gap:0}
+.mooka-header__panel a{display:block;padding:12px 3px;font-family:'Circe Rounded Light','Avenir Next',Arial,sans-serif;font-weight:300;letter-spacing:.1em;font-size:14px;border-bottom:1px solid #fff2}
+.mooka-header__panel a:last-child{border:0}
+.mooka-header__panel a:hover,.mooka-header__panel a:focus-visible{color:#ffbc7b}
+.mooka-header__panel--search{left:auto;right:0;width:min(340px,calc(100vw - 32px))}
+.mooka-header__panel--search label{display:block;margin:3px 0 11px;font-size:11px;letter-spacing:.16em}
+.mooka-header__panel--search input{display:block;width:100%;min-height:42px;padding:10px;border:1px solid #ffffff80;border-radius:0;background:#f8f0e5;color:#21140c;font-size:16px}
+.mooka-header__panel--search nav{display:flex;flex-direction:column;max-height:42vh;overflow-y:auto}
+.mooka-header__panel--search p{font-size:13px}
+@media(max-width:650px){
+ .mooka-header{top:max(18px,calc(env(safe-area-inset-top) + 6px));left:16px;right:16px;height:48px;grid-template-columns:40px minmax(0,1fr) 40px}
+ .mooka-header__brand{font-size:clamp(12px,3.2vw,16px);letter-spacing:.3em;gap:clamp(8px,1.5vw,13px)}
+ .mooka-header__brand:before,.mooka-header__brand:after{max-width:20px}
+ .mooka-header__icon{width:38px;height:42px;padding:7px}
+ .mooka-header__icon svg{width:26px;height:26px}
+}
+@media(max-width:360px){.mooka-header{left:9px;right:9px}.mooka-header__brand{font-size:11.5px}.mooka-header__brand:before,.mooka-header__brand:after{max-width:8px}}

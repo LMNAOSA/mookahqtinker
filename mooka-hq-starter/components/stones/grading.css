@@ -1,0 +1,135 @@
+/* Opal grading panel (GradingPanel.tsx). Obsidian ground, warm ivory type,
+   1px hairlines, square swatches. No cards, shadows, gradients or rounded badges.
+   Copper is used only for the section numerals. */
+.grading {
+  --copper: #b0805c;
+  /* Ember: the glowing B-grade segment only. Deliberately not #C83E2B, which is
+     reserved for the primary action buttons (CLAUDE.md). */
+  --ember: #e8742a;
+  --ivory: #EDE7DC;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.4fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(40px, 6vw, 80px) 0;
+  border-bottom: var(--hairline);
+  scroll-margin-top: 16px;
+}
+
+.grading__intro { display: grid; align-content: start; gap: 0; }
+.grading__kicker { margin: 0 0 14px; }
+.grading__title { margin: 0; font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); line-height: 1.02; color: #fff; }
+.grading__test {
+  margin: 18px 0 0; padding: 8px 0;
+  border-top: var(--hairline); border-bottom: var(--hairline);
+  color: var(--ivory) !important;
+}
+
+.grading__summary {
+  margin: 28px 0 0;
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-top: var(--hairline); border-bottom: var(--hairline);
+}
+.grading__summary > div { padding: 16px 0 18px; display: grid; gap: 6px; align-content: start; }
+.grading__summary > div + div { padding-left: 22px; border-left: var(--hairline); }
+.grading__summary dt, .grading__summary dd { margin: 0; }
+.grading__grade {
+  font-size: clamp(52px, 5.4vw, 80px) !important; font-weight: 400 !important; line-height: 0.95;
+  color: #fff; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0 !important;
+}
+.grading__none { color: var(--ivory) !important; padding-top: 14px; }
+.grading__note { margin: 18px 0 0; max-width: 46ch; font-size: var(--os-small); line-height: 1.55; color: rgba(237, 231, 220, 0.62); }
+
+/* ---- Scales ---------------------------------------------------------------- */
+.grading__scales { display: grid; border-top: var(--hairline); }
+.grading__section { padding: 22px 0 30px; border-bottom: var(--hairline); }
+.grading__section:last-child { border-bottom: 0; }
+.grading__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 18px; }
+.grading__head h3 { margin: 0; color: var(--ivory) !important; }
+.grading__n { color: var(--copper); margin-right: 14px; }
+.grading__range { white-space: nowrap; }
+.grading__head-end { display: inline-flex; align-items: center; gap: 14px; margin-left: auto; }
+/* Info toggle: a square hairline key, not a rounded badge. */
+.grading__info {
+  width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
+  background: none; border: var(--hairline); color: var(--ivory); cursor: pointer;
+  font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 16px; line-height: 1;
+}
+.grading__info:hover { border-color: var(--paper); color: #fff; }
+.grading__info[aria-expanded='true'] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.grading__info:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+.grading__explainer { margin-top: 26px; }
+.grading__explainer[hidden] { display: none; }
+.grading__explainer > p { margin: 0 0 14px; max-width: 60ch; font-size: var(--os-small); line-height: 1.55; color: var(--ivory); }
+.grading__bands { margin: 0; border-top: var(--hairline); max-width: 420px; }
+.grading__bands div { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 8px 0; border-bottom: var(--hairline); }
+.grading__bands dt, .grading__bands dd { margin: 0; }
+.grading__bands dd { font-size: var(--os-small); color: var(--ivory); }
+
+.grading__scale { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 0.9vw, 12px); }
+.grading__scale--tone { grid-template-columns: repeat(9, minmax(28px, 1fr)); }
+
+.grading__step { display: grid; gap: 10px; justify-items: center; position: relative; }
+.grading__label { color: rgba(237, 231, 220, 0.55) !important; font-size: 12px !important; letter-spacing: 0.12em !important; }
+.grading__step[aria-current] .grading__label { color: #fff !important; }
+/* The assigned grade: an ivory frame off the swatch and a short rule under the label. */
+.grading__step[aria-current] .grading__swatch { outline: 1px solid var(--paper); outline-offset: 3px; }
+.grading__step[aria-current]::after {
+  content: ''; position: absolute; left: 50%; bottom: -9px;
+  width: 18px; height: 1px; margin-left: -9px; background: var(--paper);
+}
+
+.grading__swatch { width: 100%; aspect-ratio: 3 / 4; border: var(--hairline); display: block; }
+
+/* ---- Brightness gauge ---------------------------------------------------- */
+.grading__bright { display: grid; justify-items: start; }
+.grading__bright .gauge { max-width: 260px; }
+.gauge { width: 100%; height: auto; display: block; overflow: visible; }
+.gauge text { stroke: none; font-weight: 400; }
+.gauge__seg { fill: none; stroke-linecap: butt; stroke-width: 12; stroke: rgba(237, 231, 220, 0.12); }
+.gauge [data-state='filled'] .gauge__seg { stroke: var(--copper); stroke-opacity: 0.55; }
+.gauge [data-state='on'] .gauge__seg { stroke: var(--ember); stroke-width: 16; }
+.gauge__glow { fill: none; stroke: var(--ember); stroke-width: 22; opacity: 0.7; animation: ember-glow 3.2s ease-in-out infinite; }
+@keyframes ember-glow { 50% { opacity: 0.35; } }
+.gauge__tick { font-family: var(--font-label), Georgia, serif; font-weight: 600 !important; font-size: 12px; letter-spacing: 0.08em; fill: rgba(237, 231, 220, 0.55); font-variant-numeric: lining-nums tabular-nums; }
+.gauge [data-state='on'] .gauge__tick { fill: var(--ember); }
+.gauge__value { font-family: var(--font-display), Georgia, serif; font-size: 52px; fill: #fff; font-variant-numeric: lining-nums; }
+.gauge__term { font-family: var(--font-label), Georgia, serif; font-weight: 600 !important; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; fill: rgba(237, 231, 220, 0.75); }
+
+.grading__defs { list-style: none; margin: 0; padding: 0; border-top: var(--hairline); }
+.grading__def { display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 9px 0 9px 10px; border-bottom: var(--hairline); border-left: 2px solid transparent; align-items: baseline; }
+.grading__def[aria-current] { border-left-color: var(--ember); background: rgba(234, 227, 213, 0.05); }
+.grading__def-grade { color: rgba(237, 231, 220, 0.55) !important; }
+.grading__def[aria-current] .grading__def-grade { color: #fff !important; }
+.grading__def-term { display: block; font-size: var(--os-small); color: var(--ivory); }
+.grading__def[aria-current] .grading__def-term { color: #fff; }
+.grading__def-text { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: rgba(237, 231, 220, 0.6); }
+
+.grading__grade-wrap { display: grid; gap: 8px; }
+.grading__term { color: var(--ivory) !important; }
+
+/* ---- Observed colours ------------------------------------------------------ */
+.grading__colours { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.grading__colours li { display: flex; align-items: center; gap: 10px; }
+.grading__chip { width: 14px; height: 14px; display: block; }
+.grading__colour-name { font-size: 16px; color: var(--ivory); }
+.grading__description { margin: 18px 0 0; max-width: 60ch; font-size: var(--os-text); line-height: 1.55; color: var(--ivory); }
+.grading__unset { margin: 14px 0 0; color: rgba(237, 231, 220, 0.62) !important; }
+
+/* ---- Summary row in the ledger column ------------------------------------- */
+.pdp__grade-link { color: #fff !important; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.35); }
+.pdp__grade-link:hover { border-bottom-color: #fff; }
+
+@media (max-width: 900px) {
+  .grading { grid-template-columns: 1fr; gap: 24px; padding: 40px 0; }
+  .grading__summary { margin-top: 22px; }
+  .grading__head { margin-bottom: 14px; }
+  .grading__scale--tone { gap: 5px; }
+  .grading__label { font-size: 12px !important; letter-spacing: 0.04em !important; }
+  .grading__bright { justify-items: center; }
+  .grading__head-end .grading__range { display: none; }
+  .grading__bright .gauge { max-width: 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge__glow { animation: none; }
+}

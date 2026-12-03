@@ -1,0 +1,50 @@
+.mooka-site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #100c09;
+  pointer-events: none;
+  animation: mooka-intro-exit 320ms 2.3s both;
+}
+
+.mooka-site-intro img {
+  display: block;
+  width: 48px;
+  height: auto;
+  animation: mooka-mark-resolve 380ms cubic-bezier(.2,.64,.29,1) both;
+}
+
+.mooka-site-intro[data-finished="true"] {
+  animation: mooka-intro-exit 320ms both;
+}
+
+@keyframes mooka-mark-resolve {
+  from { opacity: .18; filter: blur(6px); transform: scale(.88); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+@keyframes mooka-intro-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+body:has(.mooka-site-intro[data-finished="false"]) :is(.room-hint,.hq-explore-hint) {
+  animation: mooka-hint-release 1ms 2.6s both;
+}
+
+@keyframes mooka-hint-release {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mooka-site-intro img { animation: none; }
+  .mooka-site-intro { animation: mooka-intro-exit 1ms 650ms both; }
+  .mooka-site-intro[data-finished="true"] { animation: mooka-intro-exit 1ms both; }
+  body:has(.mooka-site-intro[data-finished="false"]) :is(.room-hint,.hq-explore-hint) {
+    animation: mooka-hint-release 1ms 650ms both;
+  }
+}
